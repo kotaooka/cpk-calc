@@ -1,6 +1,3 @@
-# Excel 入出力テスト用のファイルと期待値を作る（python tests/make_xlsx_fixtures.py、openpyxl が必要）
-#   fixtures/made.xlsx         : openpyxl で作った、複数シート・日本語・空セル・各種の値を含むファイル
-#   fixtures/*.expected.json   : openpyxl で読んだ各シートの空でないセル [行, 列, 値]（0 始まり）
 import json
 from pathlib import Path
 import openpyxl

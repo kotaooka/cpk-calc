@@ -1,9 +1,3 @@
-# README 用のスクリーンショットを撮り直す（docs/screenshots/ に保存）
-#   pip install playwright && python -m playwright install chromium
-#   npm pack @fontsource/biz-udpgothic @fontsource/ibm-plex-mono  → 展開したフォルダを FONT_DIR に置く
-#   python -m http.server 8765   （リポジトリのルートで起動しておく）
-#   python tools/screenshots.py [FONT_DIR]
-# 画面と同じ字体（BIZ UDPGothic・IBM Plex Mono）で撮るため、Google Fonts への要求を手元のフォントで返す
 import sys, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -31,7 +25,6 @@ def route_fonts(page):
     page.route('https://fonts.local/**', serve)
 
 def shoot(page, selector, path, height):
-    # 結果の表が切れないよう、撮影時だけ本文の最大幅を広げる
     page.add_style_tag(content='header.top{position:static!important}.wrap,.top-in{max-width:1280px!important}')
     page.mouse.move(0, 0)
     page.evaluate('document.fonts.ready')
@@ -47,13 +40,11 @@ with sync_playwright() as p:
     for t in 'ABC': pg.check(f'#targetChips input[value="{t}"]')
     pg.check('#sameSpec'); pg.fill('#specBody input[data-k="usl"]', '1.3'); pg.fill('#specBody input[data-k="lsl"]', '-0.3')
     pg.click('#runCap'); pg.wait_for_selector('#summary table'); pg.wait_for_timeout(500)
-    # 字体が読み込まれる前に描いたグラフを描き直す
     pg.evaluate('document.fonts.ready'); pg.click('#themeBtn'); pg.click('#themeBtn'); pg.click('#themeBtn')
     shoot(pg, '#capResult', OUT / 'capability.png', 1250)
     pg.click('nav.tabs button[data-tab="test"]'); pg.select_option('#tKind', 'welch'); pg.check('#doOverlay')
     pg.click('#runTest'); pg.wait_for_selector('#testCards .res'); pg.wait_for_timeout(500)
     shoot(pg, '#testResult', OUT / 'test.png', 900)
-    # 計数値：p 管理図（画面で入力したロットごとの検査数・不良数）と不良率の比較
     pg3 = b.new_context(viewport={'width': 1280, 'height': 900}).new_page()
     route_fonts(pg3)
     pg3.goto(URL); pg3.wait_for_load_state('networkidle')
@@ -69,7 +60,6 @@ with sync_playwright() as p:
     pg3.evaluate('document.fonts.ready'); pg3.click('#themeBtn'); pg3.click('#themeBtn'); pg3.click('#themeBtn')
     shoot(pg3, '#attrResult', OUT / 'attr.png', 755)
     shoot(pg3, '#propResult', OUT / 'prop.png', 760)
-    # 画面で入力（新しいページで、保存済みのデータがない状態から）
     pg2 = b.new_context(viewport={'width': 1280, 'height': 900}).new_page()
     route_fonts(pg2)
     pg2.goto(URL); pg2.wait_for_load_state('networkidle')

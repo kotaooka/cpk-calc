@@ -1,7 +1,3 @@
-# scipy・pandas で参照値を作り tests/reference.json に書き出す
-#   pip install numpy scipy pandas
-#   python tests/make_reference.py
-# 工程能力指数は CpkTools-WebUI の capability.py と同じ定義を、numpy で独立に書いて求める
 import json, math
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -10,7 +6,6 @@ from scipy import stats
 rng = np.random.default_rng(20261009)
 R = {}
 
-# ---- 分布関数 ----
 R['norm'] = [dict(x=x, cdf=stats.norm.cdf(x), sf=stats.norm.sf(x), pdf=stats.norm.pdf(x)) for x in
              [-8, -5, -3, -1.96, -0.5, 0, 0.3, 1, 2.5, 3, 4.5, 6]]
 R['normppf'] = [dict(p=p, v=stats.norm.ppf(p)) for p in [1e-12, 1e-6, 0.001, 0.025, 0.1, 0.3, 0.5, 0.7, 0.975, 0.999, 1 - 1e-9]]
@@ -23,7 +18,6 @@ R['f'] = [dict(f=f, d1=a, d2=b, sf=stats.f.sf(f, a, b), pdf=stats.f.pdf(f, a, b)
           [(1.5, 9, 9), (3.2, 4, 20), (0.8, 29, 14), (12, 2, 3), (1.01, 99, 99)]]
 R['fppf'] = [dict(p=p, d1=a, d2=b, v=stats.f.ppf(p, a, b)) for p, a, b in [(0.001, 9, 9), (0.999, 4, 20), (0.5, 29, 14)]]
 
-# ---- 記述統計・Shapiro-Wilk ----
 sets = {}
 for n in [3, 4, 5, 6, 7, 11, 12, 20, 30, 50, 137, 500, 2000]:
     sets[f'norm{n}'] = rng.normal(10, 2, n)
@@ -37,7 +31,6 @@ for name, x in sets.items():
     R['desc'].append(dict(name=name, x=list(map(float, x)), mean=float(s.mean()), sd=float(s.std()), skew=float(s.skew()),
                           kurt=float(s.kurt()) if len(x) >= 4 else None, W=float(W), p=float(p)))
 
-# ---- 2群の検定・相関 ----
 a = rng.normal(10, 1, 25); b = rng.normal(10.6, 1.6, 31); c = a + rng.normal(0.3, 0.5, 25)
 v1, v2 = np.var(a, ddof=1), np.var(b, ddof=1)
 F = max(v1, v2) / min(v1, v2); dfn, dfd = (24, 30) if v1 >= v2 else (30, 24)
@@ -46,7 +39,6 @@ R['tests'] = dict(a=list(map(float, a)), b=list(map(float, b)), c=list(map(float
                   pooled=list(stats.ttest_ind(a, b, equal_var=True)), welch=list(stats.ttest_ind(a, b, equal_var=False)),
                   paired=list(stats.ttest_rel(a, c)), r=float(np.corrcoef(a, c)[0, 1]), fit=list(np.polyfit(a, c, 1)))
 
-# ---- 工程能力指数（capability.py と同じ定義を独立に実装） ----
 D2 = {2: 1.128, 3: 1.693, 4: 2.059, 5: 2.326, 6: 2.534, 7: 2.704, 8: 2.847, 9: 2.970, 10: 3.078}
 def cap(x, usl, lsl, m, ddof):
     n = len(x); mu = x.mean(); s = x.std(ddof=ddof)
@@ -72,14 +64,13 @@ for m in (1, 2, 3, 5, 8, 10):
             R['cap'].append(dict(m=m, usl=usl, lsl=lsl, ddof=ddof, **cap(x, usl, lsl, m, ddof)))
 R['capx'] = list(map(float, x))
 
-# ---- 不良率（ppm）と、サイズが揃わないサブグループ ----
 R['ppm'] = []
 for mu, sig, usl, lsl in [(10, 0.02, 10.08, 9.94), (10.01, 0.03, 10.08, None), (0.5, 0.29, None, -0.3), (5, 1, 9, 1)]:
     R['ppm'].append(dict(mu=mu, sig=sig, usl=usl, lsl=lsl,
                          upper=None if usl is None else stats.norm.sf((usl - mu) / sig) * 1e6,
                          lower=None if lsl is None else stats.norm.cdf((lsl - mu) / sig) * 1e6))
 F = {2: (1.880, 0.000, 3.267, 0.000, 3.267, 0.7979), 3: (1.023, 0.000, 2.574, 0.000, 2.568, 0.8862), 4: (0.729, 0.000, 2.282, 0.000, 2.266, 0.9213),
-     5: (0.577, 0.000, 2.114, 0.000, 2.089, 0.9400), 6: (0.483, 0.000, 2.004, 0.030, 1.970, 0.9515)}  # A2, D3, D4, B3, B4, c4
+     5: (0.577, 0.000, 2.114, 0.000, 2.089, 0.9400), 6: (0.483, 0.000, 2.004, 0.030, 1.970, 0.9515)}
 sizes = [5, 3, 4, 5, 2, 6, 5, 1, 4, 3, 11]
 groups = [list(map(float, rng.normal(20, 0.5, k))) for k in sizes]
 use = [g for g in groups if 2 <= len(g) <= 10]
@@ -89,12 +80,10 @@ xbb = np.mean(np.concatenate(use))
 R['groups'] = dict(groups=groups, sigma=sigR, xbb=xbb,
                    ucl=[xbb + F[len(g)][0] * D2[len(g)] * sigR for g in use], rucl=[F[len(g)][2] * D2[len(g)] * sigR for g in use],
                    scl=[F[len(g)][5] * sigS for g in use], sucl=[F[len(g)][4] * F[len(g)][5] * sigS for g in use])
-# サイズが揃っているときは、教科書どおりの A2·R̄、D4·R̄、B4·s̄ になること
 eq = [list(map(float, rng.normal(20, 0.5, 5))) for _ in range(12)]
 Rb = np.mean([max(g) - min(g) for g in eq]); sb = np.mean([np.std(g, ddof=1) for g in eq]); xb = np.mean([np.mean(g) for g in eq])
 R['equal'] = dict(x=[v for g in eq for v in g], ucl=xb + 0.577 * Rb, lcl=xb - 0.577 * Rb, rcl=Rb, rucl=2.114 * Rb, scl=sb, sucl=2.089 * sb)
 
-# ---- 必要なデータ数（Bissell の下限が目標以上になる最小の n を総当たりで） ----
 def lower(c, n, alpha):
     z = stats.norm.ppf(1 - alpha / 2)
     return c * (1 - z * math.sqrt(1 / (9 * n * c * c) + 1 / (2 * (n - 1))))
@@ -105,7 +94,6 @@ for c, t, a in [(1.67, 1.33, 0.05), (1.5, 1.33, 0.05), (2.0, 1.33, 0.05), (1.4, 
         n = next(k for k in range(2, 10_000_000) if lower(c, k, a) >= t)
     R['reqn'].append(dict(c=c, t=t, a=a, n=n))
 
-# ---- 計数値の管理図（p・np・u・c）：教科書の式を numpy で独立に書く ----
 def attr(kind, d, n=None):
     d = np.asarray(d, float)
     if kind in ('p', 'np'):
@@ -136,14 +124,11 @@ R['attr'] = [
     dict(kind='c', d=[0, 1, 0, 2, 0, 1], n=None, **attr('c', [0, 1, 0, 2, 0, 1])),
 ]
 
-# ---- 不良率の推定と比較 ----
-# Clopper-Pearson：scipy の binomtest（method='exact'）、Wilson：同（method='wilson'）
 R['propci'] = []
 for x_, n_ in [(0, 50), (3, 80), (12, 300), (50, 50), (1, 2), (7, 1000)]:
     r = stats.binomtest(x_, n_)
     R['propci'].append(dict(x=x_, n=n_, cp=list(r.proportion_ci(0.95, method='exact')), cp90=list(r.proportion_ci(0.90, method='exact')),
                             wilson=list(r.proportion_ci(0.95, method='wilson'))))
-# 2 群：z 検定（numpy で式どおり）、Fisher（scipy.stats.fisher_exact）、Newcombe の差の区間（scipy の Wilson 区間から組む）
 R['twoprop'] = []
 for x1, n1, x2, n2 in [(12, 300, 25, 310), (0, 50, 4, 60), (3, 20, 9, 22), (40, 1000, 41, 980), (5, 5, 0, 7), (1, 400, 1, 400)]:
     p1, p2, pp = x1 / n1, x2 / n2, (x1 + x2) / (n1 + n2)
@@ -153,7 +138,6 @@ for x1, n1, x2, n2 in [(12, 300, 25, 310), (0, 50, 4, 60), (3, 20, 9, 22), (40, 
     lo = d - math.sqrt((p1 - w1.low) ** 2 + (w2.high - p2) ** 2); hi = d + math.sqrt((w1.high - p1) ** 2 + (p2 - w2.low) ** 2)
     R['twoprop'].append(dict(x1=x1, n1=n1, x2=x2, n2=n2, z=z, pz=2 * stats.norm.sf(abs(z)),
                              fisher=stats.fisher_exact([[x1, n1 - x1], [x2, n2 - x2]]).pvalue, ci=[lo, hi]))
-# k 群：scipy.stats.chi2_contingency（連続修正なし）
 R['propchi2'] = []
 for xs, ns in [([12, 25], [300, 310]), ([5, 9, 14, 6], [200, 210, 190, 205]), ([0, 3, 1], [40, 45, 50]), ([30, 28, 41, 35, 22], [1000, 950, 1020, 990, 1010])]:
     tbl = np.array([xs, [a - b for a, b in zip(ns, xs)]])

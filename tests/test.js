@@ -1,5 +1,3 @@
-// 統計計算と Excel 入出力の照合テスト（node tests/test.js）。不一致が1件でもあれば終了コード 1
-// 参照値は tests/make_reference.py（scipy / pandas）で作る
 const S = require('../js/stats.js');
 const R = require('./reference.json');
 
@@ -13,7 +11,6 @@ function check(name, got, exp, tol = 1e-10) {
 }
 
 for (const r of R.norm) { check(`norm.cdf(${r.x})`, S.normCdf(r.x), r.cdf, 1e-13); check(`norm.sf(${r.x})`, S.normSf(r.x), r.sf, 1e-13); check(`norm.pdf(${r.x})`, S.normPdf(r.x), r.pdf, 1e-13); }
-// 裾の確率は相対誤差で比べる
 for (const r of R.norm) if (r.cdf > 0) { n++; const rel = Math.abs(S.normCdf(r.x) / r.cdf - 1); if (rel > 1e-12) fails.push(`norm.cdf 相対誤差 x=${r.x}: ${rel}`); }
 for (const r of R.normppf) check(`norm.ppf(${r.p})`, S.normPpf(r.p), r.v, 1e-12);
 for (const r of R.chi2) check(`chi2.cdf(${r.x},${r.k})`, S.chi2Cdf(r.x, r.k), r.cdf, 1e-12);
@@ -53,7 +50,6 @@ for (const c of R.cap) {
   check(`${tag} Pp下限`, r.PpCI[0], c.PpCI[0], 1e-10); check(`${tag} Pp上限`, r.PpCI[1], c.PpCI[1], 1e-10);
 }
 
-// 不良率（ppm）
 for (const r of R.ppm) {
   const e = S.expectedPpm(r.mu, r.sig, r.usl, r.lsl);
   check(`ppm 上側 μ=${r.mu}`, e.upper, r.upper, 1e-9); check(`ppm 下側 μ=${r.mu}`, e.lower, r.lower, 1e-9);
@@ -61,7 +57,6 @@ for (const r of R.ppm) {
 }
 const ob = S.observedOut([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 8.5, 1.5);
 check('規格外れの個数 上側', ob.upper, 2); check('規格外れの個数 下側', ob.lower, 1); check('規格外れ ppm', ob.ppm, 300000);
-// サイズが揃わないサブグループ（サイズ 1 と 11 の組は除外される）
 {
   const G = R.groups, w = S.sigmaFromGroups(G.groups);
   check('可変サブグループ σ(群内)', w.sigma, G.sigma, 1e-12); check('可変サブグループ 除外数', w.excluded, 2);
@@ -80,7 +75,6 @@ check('規格外れの個数 上側', ob.upper, 2); check('規格外れの個数
   check('R CL = R̄', cc.range.cl[0], E.rcl, 1e-12); check('R UCL = D4·R̄', cc.range.ucl[5], E.rucl, 1e-12);
   check('s CL = s̄', cc.s.cl[0], E.scl, 1e-12); check('s UCL = B4·s̄', cc.s.ucl[2], E.sucl, 1e-12);
 }
-// 異常判定ルール：σ=1、中心線 0、管理限界 ±3 の図で、ルールごとに作った並びを判定する
 {
   const chart = pts => ({ points: pts, cl: pts.map(() => 0), sigma: pts.map(() => 1), ucl: pts.map(() => 3), lcl: pts.map(() => -3) });
   const rules = pts => S.runRules(chart(pts)).map(h => `${h.rule}:${h.from}-${h.to}`).join(' ');
@@ -95,9 +89,7 @@ check('規格外れの個数 上側', ob.upper, 2); check('規格外れの個数
   same('当たらない並び', rules([0.5, -0.4, 0.3, 1.2, -0.8, 0.1, -1.1, 0.6]), '');
 }
 
-// 必要なデータ数
 for (const r of R.reqn) check(`必要データ数 Ppk=${r.c} 目標=${r.t} α=${r.a}`, S.requiredN(r.c, r.t, r.a), r.n);
-// 図面の書き方からの規格値
 {
   const P = require('../js/spec.js').parseTolerance;
   const t = (txt, exp) => { const r = P(txt); same(`図面表記「${txt}」`, JSON.stringify(r.error ? 'エラー' : [r.usl, r.lsl, r.nominal]), JSON.stringify(exp)); };
@@ -111,14 +103,12 @@ for (const r of R.reqn) check(`必要データ数 Ppk=${r.c} 目標=${r.t} α=${
   t('10 5 3', 'エラー'); t('10±0', 'エラー'); t('abc', 'エラー'); t('', 'エラー'); t('10 +0.1 +0.1', 'エラー');
 }
 
-// d2 係数を数値積分で求め直す：d2(n) = ∫ [1 - (1-Φ)^n - Φ^n] dx
 for (const m of Object.keys(S.FACTORS).map(Number)) {
   let s = 0; const h = 0.001;
   for (let x = -12; x < 12; x += h) { const P = S.normCdf(x + h / 2); s += (1 - (1 - P) ** m - P ** m) * h; }
   n++; if (Math.abs(Math.round(s * 1000) / 1000 - S.factor(m, 'd2')) > 1e-9) fails.push(`d2 n=${m}: 表 ${S.factor(m, 'd2')} / 積分 ${s}`);
 }
 
-// 計数値の管理図
 for (const r of R.attr) {
   const c = S.attrChart(r.kind, r.d, r.n), tag = `${r.kind} 管理図 k=${r.d.length}`;
   check(`${tag} 中心線`, c.cl[0], r.cl, 1e-12);
@@ -129,7 +119,6 @@ for (const r of R.attr) {
 }
 same('p 管理図 不良 0 件は null', S.attrChart('p', [0, 0, 0], [10, 10, 10]), null);
 same('c 管理図 欠点 0 件は null', S.attrChart('c', [0, 0], null), null);
-// 不良率の推定と比較
 for (const r of R.propci) {
   const cp = S.propCI(r.x, r.n), cp90 = S.propCI(r.x, r.n, 0.10), w = S.wilsonCI(r.x, r.n);
   check(`Clopper-Pearson 下限 ${r.x}/${r.n}`, cp[0], r.cp[0], 1e-9); check(`Clopper-Pearson 上限 ${r.x}/${r.n}`, cp[1], r.cp[1], 1e-9);
@@ -147,7 +136,6 @@ for (const r of R.propchi2) {
   check(`${tag} χ²`, t.chi2, r.chi2, 1e-12); check(`${tag} 自由度`, t.df, r.df); check(`${tag} p`, t.p, r.p, 1e-11);
 }
 
-// Excel 入出力のテストは別ファイル
 (async () => {
   try { await require('./test-xlsx.js')(check, fails, () => n++); }
   catch (e) { fails.push('Excel 入出力のテストで例外: ' + (e.stack || e)); }

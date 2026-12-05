@@ -55,3 +55,36 @@ python tests/make_xlsx_fixtures.py    # Excel 入出力テスト用のファイ�
 - **不良率の比較**：`propCI`（Clopper-Pearson）、`twoProp`（z 検定・Fisher・Newcombe の差の区間・期待度数の最小）、`propChi2`（2×k の χ²）。画面では期待度数がすべて 5 以上なら z 検定、そうでなければ Fisher の正確検定で判定します
 - **必要データ数**：`requiredN`。Bissell の下限は n とともに単調に増えるので、二分法で最小の n を求めます
 - **xlsx の書き出し**：無圧縮 ZIP の最小構成（インライン文字列、1 行目を太字・固定）
+
+## ツールの使い方
+
+### `tools/screenshots.py`
+
+- README 用のスクリーンショットを撮り直す（docs/screenshots/ に保存）
+
+```
+pip install playwright && python -m playwright install chromium
+npm pack @fontsource/biz-udpgothic @fontsource/ibm-plex-mono  → 展開したフォルダを FONT_DIR に置く
+python -m http.server 8765   （リポジトリのルートで起動しておく）
+python tools/screenshots.py [FONT_DIR]
+```
+
+- 画面と同じ字体（BIZ UDPGothic・IBM Plex Mono）で撮るため、Google Fonts への要求を手元のフォントで返す
+
+## コードの根拠（規格・資料）
+
+コードの各所が依っている規格・表・資料。`` の中はその根拠を使う宣言。
+
+### `js/app.js`
+
+- `function decodeText(buf) {`：CSV の文字コード：UTF-8 として不正なら Shift_JIS とみなす
+
+### `js/stats.js`
+
+- `const FACTORS = {`：工程能力指数（AIAG SPC マニュアルの定義）
+- `const FACTORS = {`：管理図係数（AIAG / ASTM E2587）。n: [A2, A3, D3, D4, B3, B4, c4, d2]
+- `const RULES = {`：管理図の異常判定ルール（JIS Z 9020-2 / ISO 7870-2 の 8 つのルール。Nelson のルールと同じ）
+
+### `js/xlsx.js`
+
+- `function readCsv(text) {`：RFC 4180 形式（引用符・改行を含むセルに対応）。区切りはカンマかタブを自動判定

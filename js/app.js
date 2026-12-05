@@ -1,11 +1,9 @@
-// 画面処理：データ読み込み、工程能力解析、2群の検定、結果の表示と保存
 (function () {
   'use strict';
   const S = window.CpkStats, X = window.CpkXlsx, C = window.CpkCharts, SP = window.CpkSpec, G = window.CpkGrid;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-  // ---------- 状態 ----------
   const st = {
     wb: null, fileName: '', sheet: 0, firstRowData: false, firstColData: false, dir: '列方向',
     table: null, targets: [], spec: {}, sameSpec: false, subgroup: 5, std: 'サンプル標準偏差',
@@ -13,28 +11,22 @@
     groupBy: '', rules: true, judge: { basis: 'Cpk', ex: 1.67, gd: 1.33, wa: 1.00 },
     capResult: null, testResult: null,
   };
-  const charts = []; // 再描画用 [{ el, render }]
+  const charts = [];
 
-  // ---------- 共通 ----------
   function toast(msg) {
     const t = $('#toast'); t.textContent = msg; t.hidden = false;
     clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 2600);
   }
   const fmt = (v, d = 3) => v == null || !Number.isFinite(v) ? '―' : v.toFixed(d);
-  // 有効数字で表示（平均や σ など桁がデータ次第の値）
   const sig = (v, n = 5) => {
     if (v == null || !Number.isFinite(v)) return '―';
     if (v === 0) return '0';
     const d = Math.max(0, n - 1 - Math.floor(Math.log10(Math.abs(v))));
     return v.toFixed(Math.min(d, 10));
   };
-  // 測定値・規格値など入力された値：10 桁に丸めて末尾の 0 を付けない
   const num = v => v == null || !Number.isFinite(v) ? '―' : String(+v.toPrecision(10));
-  // ppm の表示
   const fmtPpm = v => v == null || !Number.isFinite(v) ? '―' : v === 0 ? '0' : v < 0.01 ? '< 0.01' : v < 10 ? v.toFixed(2) : v < 1000 ? v.toFixed(1) : Math.round(v).toLocaleString('ja-JP');
-  // ppm を % に直して表示（1 % = 10,000 ppm）。有効数字 3 桁、fmtPpm で「< 0.01」になる範囲は「< 0.000001」
   const fmtPct = v => v == null || !Number.isFinite(v) ? '―' : v === 0 ? '0' : v < 0.01 ? '< 0.000001' : (v / 1e4).toPrecision(3);
-  // ppm と % を併記
   const ppmPct = v => v == null || !Number.isFinite(v) ? '―' : `${fmtPpm(v)} ppm（${fmtPct(v)} %）`;
   const fmtP = p => p == null ? '―' : p < 0.0001 ? p.toExponential(2) : p.toFixed(4);
   const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; };
@@ -45,7 +37,6 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-  // 数値に変換（pandas の to_numeric(errors="coerce") と同じく、数値に見える文字列も数値にする）
   function toNum(v) {
     if (typeof v === 'number') return Number.isFinite(v) ? v : null;
     if (typeof v !== 'string') return null;
@@ -62,14 +53,12 @@
   }
   const segSet = (id, v) => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v)));
 
-  // ---------- テーマ ----------
   const THEMES = ['auto', 'light', 'dark'], THEME_LABEL = { auto: '表示：自動', light: '表示：ライト', dark: '表示：ダーク' };
   function applyTheme(t) {
     if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = t;
     $('#themeBtn').textContent = THEME_LABEL[t];
     redrawCharts();
   }
-  // 表示テーマは QC Workbench の全ツールで共通のキーに保存する（旧キーの値は最初の1回だけ引き継ぐ）
   const THEME_KEY = 'qc-workbench-theme', OLD_THEME_KEY = 'cpk-calc-theme';
   const readTheme = () => {
     try {
@@ -81,14 +70,12 @@
   let theme = readTheme();
   $('#themeBtn').addEventListener('click', () => {
     theme = THEMES[(THEMES.indexOf(theme) + 1) % 3];
-    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* 無視 */ }
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { }
     applyTheme(theme);
   });
-  // 別のタブや別のツールで切り替えたら、このページにも反映する
   window.addEventListener('storage', e => { if (e.key === THEME_KEY || e.key === null) { theme = readTheme(); applyTheme(theme); } });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme === 'auto') redrawCharts(); });
 
-  // ---------- タブ ----------
   $$('nav.tabs button').forEach(b => b.addEventListener('click', () => {
     $$('nav.tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
     $$('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== b.dataset.tab; });
@@ -96,7 +83,6 @@
     window.scrollTo({ top: 0 });
   }));
 
-  // ---------- データ読み込み ----------
   async function loadFile(name, buf) {
     try {
       st.wb = /\.(csv|tsv|txt)$/i.test(name) ? X.readCsv(decodeText(buf)) : await X.readXlsx(buf);
@@ -112,9 +98,6 @@
     $('#readOpts').hidden = false;
     rebuild();
   }
-  // 先頭列が行の名前か、データかを推定する。
-  //   左上が空欄、先頭列に文字が混じる、先頭列が 1, 2, 3… の連番 → 行の名前（従来どおり）
-  //   それ以外（左上に見出しがあり、数値が並ぶ） → データ（Excel から列だけをコピーした場合など）
   function guessFirstCol() {
     const cells = st.wb.sheets[st.sheet].cells;
     if (!cells.length) return;
@@ -126,7 +109,6 @@
     const isData = !!top && typeof top[2] === 'string' && top[2].trim() !== '' && nums.length > 0 && nums.every(v => v != null) && !serial;
     st.firstColData = isData; $('#firstColData').checked = isData;
   }
-  // CSV の文字コード：UTF-8 として不正なら Shift_JIS とみなす
   function decodeText(buf) {
     try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { return new TextDecoder('shift_jis').decode(buf); }
   }
@@ -146,7 +128,6 @@
       await loadFile('サンプル測定結果.xlsx', await r.arrayBuffer());
     } catch (e) { toast('サンプルデータを読み込めませんでした'); }
   });
-  // ① Excel からコピーした範囲（タブ区切りの文字列）を貼り付けて読み込む
   async function loadText(text, name) {
     if (!text || !text.trim()) { toast('貼り付けるデータがありません'); return; }
     st.wb = X.readCsv(text);
@@ -159,7 +140,6 @@
   }
   document.addEventListener('paste', e => {
     const t = e.target;
-    // 入力欄への貼り付けはそのまま
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
     if ($('#dataSec').hidden || st.src === 'grid') return;
     const text = e.clipboardData && e.clipboardData.getData('text/plain');
@@ -176,7 +156,6 @@
   $('#firstColData').addEventListener('change', e => { st.firstColData = e.target.checked; rebuild(); });
   segInit('#dirSeg', v => { st.dir = v; rebuild(); });
 
-  // シートのセルから、行・列の名前つきの表を作る
   function buildTable() {
     const cells = st.wb.sheets[st.sheet].cells;
     if (!cells.length) return null;
@@ -192,7 +171,6 @@
     const uniq = labels => { const seen = {}; return labels.map(l => { seen[l] = (seen[l] || 0) + 1; return seen[l] > 1 ? `${l} (${seen[l]})` : l; }); };
     let colLabels = uniq(cols.map(c => (hr && name(get(r0, c))) || X.colName(c)));
     let rowLabels = uniq(rows.map(r => (hc && name(get(r, c0))) || String(r + 1)));
-    // ⑦ 名前が USL・LSL などの行（行方向のときは列）を規格値として取り出し、データから除く
     const kind = l => { const k = String(l).replace(/[\s　()（）]/g, '').toUpperCase(); return SPEC_USL.includes(k) ? 'usl' : SPEC_LSL.includes(k) ? 'lsl' : null; };
     const sheetSpec = {}, specNames = [];
     if (st.dir === '列方向') {
@@ -218,7 +196,6 @@
   }
   const SPEC_USL = ['USL', '上限', '上限値', '規格上限', '規格上限値', '上限規格', '上限規格値', '上側規格', '上側規格限界', 'UPPER', 'UPPERLIMIT'];
   const SPEC_LSL = ['LSL', '下限', '下限値', '規格下限', '規格下限値', '下限規格', '下限規格値', '下側規格', '下側規格限界', 'LOWER', 'LOWERLIMIT'];
-  // 解析対象の名前一覧と、名前から値の列（欠損は null）を取り出す関数
   const labels = () => !st.table ? [] : st.dir === '列方向' ? st.table.colLabels : st.table.rowLabels;
   function seriesRaw(label) {
     const T = st.table;
@@ -231,7 +208,6 @@
     st.table = buildTable();
     const T = st.table;
     if (!T) { $('#preview').innerHTML = ''; $('#previewNote').textContent = 'このシートにはデータがありません。'; return; }
-    // プレビュー（先頭 5 行）
     const shown = T.rows.slice(0, 5);
     let h = '<table><thead><tr><th class="l"></th>' + T.colLabels.map(l => `<th>${esc(l)}</th>`).join('') + '</tr></thead><tbody>';
     shown.forEach((r, i) => {
@@ -240,30 +216,25 @@
     $('#preview').innerHTML = h + '</tbody></table>';
     $('#previewNote').textContent = `${T.rows.length}行 × ${T.cols.length}列（先頭5行を表示）` +
       (T.specNames.length ? `。「${T.specNames.join('」「')}」を規格値として読み込み、データからは除きました` : '');
-    // シートの規格値は、まだ入力されていない対象にだけ入れる
     for (const [l, v] of Object.entries(T.sheetSpec)) {
       const cur = st.spec[l];
       if (!cur || (!String(cur.usl).trim() && !String(cur.lsl).trim())) st.spec[l] = { usl: v.usl != null ? String(v.usl) : '', lsl: v.lsl != null ? String(v.lsl) : '', draw: '', nominal: null };
     }
-    // 解析対象の候補が変わったら選択を引き継ぐ
     const L = labels();
     st.targets = st.targets.filter(t => L.includes(t));
     renderTargets();
     $('#capSetup').hidden = $('#capOpts').hidden = false;
     $('#testSetup').hidden = false;
-    // 検定の対象：選んでいた項目が残っていれば選んだままにする
     const prevA = $('#tA').value, prevB = $('#tB').value;
     $('#tA').innerHTML = $('#tB').innerHTML = L.map(l => `<option>${esc(l)}</option>`).join('');
     if (L.includes(prevA)) $('#tA').value = prevA;
     if (L.includes(prevB) && prevB !== $('#tA').value) $('#tB').value = prevB; else if (L.length > 1) $('#tB').selectedIndex = $('#tA').selectedIndex === 1 ? 0 : 1;
-    // ⑤ サブグループの分け方の候補（データの列・行の名前）
     if (!L.includes(st.groupBy)) st.groupBy = '';
     $('#groupBy').innerHTML = `<option value="">連続するn個ずつ</option>` + L.map(l => `<option value="${esc(l)}"${l === st.groupBy ? ' selected' : ''}>${st.dir === '列方向' ? '列' : '行'}「${esc(l)}」の値で分ける</option>`).join('');
     syncGroupUi();
     renderAttrSetup();
   }
 
-  // ---------- 解析対象と規格値 ----------
   function renderTargets() {
     const L = labels();
     $('#targetChips').innerHTML = L.map(l => `<label><input type="checkbox" value="${esc(l)}"${st.targets.includes(l) ? ' checked' : ''}>${esc(l)}</label>`).join('');
@@ -279,7 +250,6 @@
   const specOf0 = t => st.spec[t] || (st.spec[t] = { usl: '', lsl: '', draw: '', nominal: null });
   function renderSpec() {
     $('#specWrap').hidden = !st.targets.length;
-    // 入力中の欄を描き直しても、フォーカスとカーソル位置を保つ
     const act = document.activeElement, keep = act && act.closest && act.closest('#specBody') ? [act.dataset.t, act.dataset.k, act.selectionStart] : null;
     $('#specBody').innerHTML = st.targets.map((t, i) => {
       const s = specOf0(t);
@@ -293,14 +263,13 @@
         `<td><input class="num" type="text" inputmode="decimal" data-t="${esc(t)}" data-k="usl" value="${esc(v.usl)}"${dis}></td>` +
         `<td><input class="num" type="text" inputmode="decimal" data-t="${esc(t)}" data-k="lsl" value="${esc(v.lsl)}"${dis}></td><td class="num">${n}</td></tr>`;
     }).join('');
-    if (keep) { const el = $(`#specBody input[data-t="${CSS.escape(keep[0])}"][data-k="${keep[1]}"]`); if (el) { el.focus(); try { el.setSelectionRange(keep[2], keep[2]); } catch (e) { /* 無視 */ } } }
+    if (keep) { const el = $(`#specBody input[data-t="${CSS.escape(keep[0])}"][data-k="${keep[1]}"]`); if (el) { el.focus(); try { el.setSelectionRange(keep[2], keep[2]); } catch (e) { } } }
   }
   $('#specBody').addEventListener('input', e => {
     const i = e.target; if (!i.dataset.t) return;
     const sp = specOf0(i.dataset.t), k = i.dataset.k;
     const row = i.closest('tr');
     if (k === 'draw') {
-      // 図面の表記から上限・下限を計算して入れる
       sp.draw = i.value;
       const pr = i.value.trim() ? SP.parseTolerance(i.value) : null;
       const msg = row.querySelector('.msg');
@@ -310,7 +279,6 @@
         row.querySelector('[data-k="usl"]').value = sp.usl; row.querySelector('[data-k="lsl"]').value = sp.lsl;
       } else if (!pr) sp.nominal = null;
     } else {
-      // 上限・下限を直接変えたら、図面の表記とは合わなくなるので表記を消す
       sp[k] = i.value;
       if (sp.draw) { sp.draw = ''; sp.nominal = null; const d = row.querySelector('[data-k="draw"]'); d.value = ''; d.classList.remove('bad'); row.querySelector('.msg').textContent = ''; }
     }
@@ -322,7 +290,6 @@
   });
   $('#sameSpec').addEventListener('change', e => { st.sameSpec = e.target.checked; renderSpec(); });
 
-  // ---------- 解析オプション ----------
   $('#subgroup').addEventListener('change', e => { st.subgroup = +e.target.value; });
   function syncGroupUi() { $('#subgroup').disabled = !!st.groupBy; }
   $('#groupBy').addEventListener('change', e => { st.groupBy = e.target.value; syncGroupUi(); });
@@ -332,7 +299,6 @@
   segInit('#stdSeg', v => { st.std = v; });
   $$('[data-show]').forEach(c => c.addEventListener('change', () => { st.show[c.dataset.show] = c.checked; }));
 
-  // ---------- グラフ ----------
   function addChart(container, name, render) {
     const div = document.createElement('div');
     div.className = 'chart';
@@ -344,7 +310,6 @@
   function redrawCharts() {
     for (const c of charts) { if (!c.div.isConnected) continue; c.div.querySelector('svg').outerHTML = c.render(); }
   }
-  // 規格線・平均線
   function specLines(usl, lsl, mu) {
     const L = [];
     if (mu != null) L.push({ type: 'vline', x: mu, color: 'var(--s2)', text: `平均${sig(mu)}` });
@@ -352,7 +317,6 @@
     if (lsl != null) L.push({ type: 'vline', x: lsl, color: 'var(--ng)', width: 2, text: `LSL ${num(lsl)}` });
     return L;
   }
-  // ③ 工程能力図：ヒストグラムに、群内 σ・全体 σ の正規分布曲線（度数に合わせて拡大）と規格線を重ねる
   function histChart(x, usl, lsl, cap, label, nominal = null) {
     const n = x.length, k = Math.max(5, Math.ceil(Math.log2(n) + 1)), mu = cap.mean;
     let lo = Math.min(...x), hi = Math.max(...x);
@@ -372,7 +336,6 @@
     return C.plot({ title: `工程能力図（${label}）`, xLabel: '値', yLabel: '度数', yZero: true, layers: [...layers, ...nom, ...specLines(usl, lsl, mu)] });
   }
   function qqChart(x, label) {
-    // scipy.stats.probplot と同じ Filliben の順序統計量中央値
     const n = x.length, ys = [...x].sort((a, b) => a - b), m = new Array(n);
     m[n - 1] = 0.5 ** (1 / n); m[0] = 1 - m[n - 1];
     for (let i = 1; i < n - 1; i++) m[i] = (i + 1 - 0.3175) / (n + 0.365);
@@ -391,14 +354,12 @@
         { type: 'vline', x: mu + 3 * s, color: 'var(--muted)', dash: '5 4', text: `+3σ ${sig(mu + 3 * s)}` },
         ...specLines(usl, lsl, mu)] });
   }
-  // hits: 異常判定ルールの結果。ルール 1（管理限界外）の点は赤、ほかのルールが成立した点（並びの最後の点）は橙
   function ctrlChart(title, xLabel, yLabel, c, hits = [], varyBy = 'サブグループのサイズ') {
     const start = c.start || 1;
     const data = c.points.map((v, i) => [start + i, v]);
     const color = c.points.map(() => 'var(--s1)');
     for (const h of hits) for (const i of h.ends) if (color[i] !== 'var(--ng)') color[i] = h.rule === 1 ? 'var(--ng)' : 'var(--warn)';
     const flat = a => a.every(v => Math.abs(v - a[0]) < 1e-12 * Math.max(1, Math.abs(a[0])));
-    // 管理限界がサブグループごとに変わるときは階段状に描く
     const line = (arr, col, name) => flat(arr) ? { type: 'hline', y: arr[0], color: col, dash: '6 4', text: `${name} ${sig(arr[0])}` }
       : { type: 'line', data: arr.flatMap((v, i) => [[start + i - 0.5, v], [start + i + 0.5, v]]), color: col, dash: '6 4', width: 1.5 };
     const vary = !flat(c.ucl);
@@ -408,9 +369,7 @@
         line(c.cl, 'var(--ok)', 'CL'), line(c.ucl, 'var(--ng)', 'UCL'), line(c.lcl, 'var(--ng)', 'LCL')] });
   }
 
-  // ---------- 工程能力解析 ----------
   const level = (v, J = (st.capResult && st.capResult.judge) || st.judge) => v == null ? null : v >= J.ex ? ['ex', '◎ 非常に良好'] : v >= J.gd ? ['gd', '○ 良好'] : v >= J.wa ? ['wa', '△ 要注意'] : ['ng', '✕ 不良'];
-  // 今の Ppk のまま、95% 信頼区間の下限を「○ 良好」の基準値以上にするのに必要なデータ数
   function needN(r, J) {
     const c = r.cap;
     if (c.Ppk == null) return '―';
@@ -418,7 +377,6 @@
     return `${r.reqN.toLocaleString('ja-JP')}個<br><small>${r.reqN <= c.n ? `足りています（今${c.n}個）` : `あと${(r.reqN - c.n).toLocaleString('ja-JP')}個（今${c.n}個）`}。95%下限 ≥ ${J.gd}に必要な数</small>`;
   }
   const BASIS = { Cpk: 'Cpk', Ppk: 'Ppk', PpkLow: 'Ppk 95%下限' };
-  // 判定に使う値。Cpk を計算できないときは Ppk で代える
   function judgeValue(c, basis) {
     if (basis === 'Cpk') return c.Cpk != null ? [c.Cpk, 'Cpk'] : [c.Ppk, 'Ppk'];
     if (basis === 'Ppk') return [c.Ppk, 'Ppk'];
@@ -427,7 +385,6 @@
   const lvCell = v => { const L = level(v); return L ? `<span class="lv ${L[0]}">${fmt(v)}</span>` : '―'; };
 
   $('#runCap').addEventListener('click', () => runCap({ scroll: true }));
-  // quiet: 入力に合わせた自動更新のときは注意を出さず、画面も動かさない
   function runCap({ scroll = false, quiet = false } = {}) {
     if (!st.targets.length) { if (!quiet) toast('解析対象を選んでください'); return; }
     const J = st.judge;
@@ -441,7 +398,6 @@
       const raw = series(t);
       let x = raw.filter(v => v != null), groups = null, groupKeys = null;
       if (gb) {
-        // ⑤ 列（行）の値が同じデータを1つのサブグループにする（最初に出てきた順）
         const map = new Map(); let noKey = 0;
         raw.forEach((v, j) => { if (v == null) return; if (!keys[j]) { noKey++; return; } if (!map.has(keys[j])) map.set(keys[j], []); map.get(keys[j]).push(v); });
         if (noKey) log.push(['warn', `${t}: 「${gb}」が空欄のデータ${noKey}件は解析から除外しました`]);
@@ -460,7 +416,6 @@
       const sw = x.length >= 3 && x.length <= 5000 ? S.shapiro(x) : null;
       if (sw && sw.p < 0.05) log.push(['warn', `${t}: Shapiro-Wilk検定でp = ${fmtP(sw.p)} < 0.05。正規分布でない可能性があり、工程能力指数の解釈に注意が必要です`]);
       if (cap.observed.total) log.push(['warn', `${t}: 規格外れが${cap.observed.total}個あります（${ppmPct(cap.observed.ppm)}）`]);
-      // 管理図と異常判定（⑥）
       const cc = S.controlCharts(x, m, groups);
       const hits = { main: [], range: [], s: [] };
       if (cc && st.rules) {
@@ -468,7 +423,6 @@
         hits.range = S.runRules(cc.range.sigma ? cc.range : { ...cc.range, sigma: cc.range.points.map(() => 1) }, [1]);
         if (cc.s) hits.s = S.runRules({ ...cc.s, sigma: cc.s.points.map(() => 1) }, [1]);
         const name = { main: cc.type === 'I-MR' ? 'I管理図' : 'X̄ 管理図', range: cc.type === 'I-MR' ? 'MR管理図' : 'R管理図', s: 's管理図' };
-        // 点の呼び方：サブグループをキーで分けたときはその値、それ以外は番号
         const ptName = (chart, idx) => {
           const no = (cc[chart].start || 1) + idx;
           return groupKeys && cc.groupIndex ? `「${groupKeys[cc.groupIndex[idx]]}」` : `${no}`;
@@ -552,7 +506,7 @@
       'Cp', 'Cpk', 'CPU', 'CPL', 'Pp', 'Pp_lower (95%)', 'Pp_upper (95%)', 'Ppk', 'Ppk_lower (95%, Bissell)', 'Ppk_upper (95%, Bissell)',
       '推定不良率 群内 上側 (ppm)', '推定不良率 群内 下側 (ppm)', '推定不良率 群内 合計 (ppm)', '推定不良率 群内 合計 (%)', '推定不良率 全体 上側 (ppm)', '推定不良率 全体 下側 (ppm)', '推定不良率 全体 合計 (ppm)', '推定不良率 全体 合計 (%)',
       '規格外れ 上側 (個)', '規格外れ 下側 (個)', '規格外れ (ppm)', '規格外れ (%)', 'サブグループ数', '管理図の異常 (件)', '判定に使った値', '判定', '必要データ数 (Ppk 95%下限 ≥ ○の基準)', '図面の表記', '基準値', '尖度', '歪度', 'Shapiro-Wilk p値'];
-    const toPct = v => v == null || !Number.isFinite(v) ? null : v / 1e4;  // ppm → %
+    const toPct = v => v == null || !Number.isFinite(v) ? null : v / 1e4;
     const rows = R.rows.map(r => {
       const c = r.cap, pw = c.ppmWithin || {}, po = c.ppmOverall || {}, [j, used] = judgeValue(c, R.judge.basis), L = level(j, R.judge);
       return [r.t, c.n, r.type, r.usl, r.lsl, r.max, r.min, c.mean, c.sigmaWithin, c.sigmaWithinMethod, c.sigmaOverall,
@@ -570,7 +524,6 @@
       `${stamp()}_results.xlsx`, XLSX_TYPE);
   });
 
-  // ---------- 設定の保存・読み込み ----------
   $('#exportSettings').addEventListener('click', () => {
     const s = {
       schema_version: '1.0', exported_at: new Date().toISOString(), subgroup_size: st.subgroup, std_method: st.std,
@@ -608,7 +561,6 @@
     toast(missing.length ? `設定を読み込みました（今のデータにない解析対象${missing.length}件は外しました）` : '設定を読み込みました');
   });
 
-  // ---------- 2群の検定・相関 ----------
   $('#runTest').addEventListener('click', () => {
     const a = $('#tA').value, b = $('#tB').value;
     if (!a || !b) { toast('検定する対象を選んでください'); return; }
@@ -702,7 +654,6 @@
     download(X.writeXlsx([{ name: '検定結果', rows: [Object.keys(row), Object.values(row)] }]), `${stamp()}_stat_test_results.xlsx`, XLSX_TYPE);
   });
 
-  // ---------- 計数値の管理図 ----------
   const ATTR = {
     p: { name: 'p管理図（不良率）', d: '不良数', n: '検査数', y: '不良率', hint: '群ごとの不良率 = 不良数 ÷ 検査数 を打点します。検査数が群ごとに違ってもよく、管理限界は群ごとの検査数で変わります。' },
     np: { name: 'np管理図（不良数）', d: '不良数', n: '検査数', y: '不良数', hint: '不良数をそのまま打点します。検査数がすべての群で同じときに使います（違うときはp管理図）。' },
@@ -714,7 +665,6 @@
     const L = labels(), A = st.attr, has = !!st.table && L.length > 0;
     $('#attrNoData').hidden = has; $('#attrForm').hidden = !has;
     if (!has) return;
-    // 名前から列を推測（初回のみ）
     const guess = re => L.find(l => re.test(l)) || '';
     if (!L.includes(A.d)) A.d = guess(/不良|欠点|NG|不合格|defect/i) || L[0];
     if (A.n && !L.includes(A.n)) A.n = '';
@@ -740,7 +690,6 @@
   $('#attrNConst').addEventListener('input', e => { st.attr.nConst = e.target.value; });
   $('#attrRules').addEventListener('change', e => { st.attr.rules = e.target.checked; });
 
-  // 値の表示：p 管理図は %、それ以外は有効数字
   const attrFmt = (kind, v) => v == null || !Number.isFinite(v) ? '―' : kind === 'p' ? `${sig(v * 100, 4)} %` : sig(v, 4);
   const range = (kind, a) => { const lo = Math.min(...a), hi = Math.max(...a); return Math.abs(hi - lo) < 1e-12 * Math.max(1, Math.abs(hi)) ? attrFmt(kind, lo) : `${attrFmt(kind, lo)} 〜 ${attrFmt(kind, hi)}`; };
 
@@ -757,7 +706,6 @@
       if (!(c > 0)) return err(`${K.n}の列を選ぶか、一定の${K.n}を入れてください。`);
       nRaw = dRaw.map(() => c);
     }
-    // 両方そろった行だけ使う
     const d = [], n = [], rowNo = [];
     let skipped = 0;
     for (let i = 0; i < dRaw.length; i++) {
@@ -767,7 +715,6 @@
     }
     if (skipped) log.push(['warn', `${K.d}か${K.n || '値'}が空欄の${skipped}群を除きました。`]);
     if (d.length < 2) return err('群が2つ以上必要です。');
-    // 群の名前：行の名前（列方向のとき）が番号だけなら、ロット番号など文字の列があればその値を使う
     let names = st.dir === '列方向' ? st.table.rowLabels : st.table.colLabels;
     if (names.every(v => /^\d+$/.test(String(v)))) {
       const txt = labels().find(l => { const raw = seriesRaw(l); return raw.some(v => v != null) && raw.every(v => v == null || toNum(v) == null); });
@@ -784,7 +731,6 @@
     if (A.kind === 'np' && n.some(v => v !== n[0])) return err('検査数が群ごとに違うのでnp管理図は使えません。p管理図を選んでください。');
     const c = S.attrChart(A.kind, d, A.kind === 'c' ? null : n);
     if (!c) return err(A.kind === 'p' && d.every((v, i) => v === n[i]) ? 'すべて不良なので管理図を描けません。' : `${K.d}がすべて0なので管理図を描けません（中心線が0になり、管理限界が決まりません）。`);
-    // 二項分布・ポアソン分布の正規近似の目安
     if (A.kind === 'p' || A.kind === 'np') {
       const pb = A.kind === 'p' ? c.center : c.pbar, mn = Math.min(...n);
       if (mn * pb < 5) log.push(['warn', `検査数 × 平均の不良率（最小${sig(mn * pb, 3)}）が5未満です。不良数の分布が左右非対称になるので、正規近似の管理限界と異常判定ルールは目安として見てください。`]);
@@ -834,7 +780,6 @@
     download(X.writeXlsx([{ name: '管理図', rows: [head, ...rows] }, { name: '条件', rows: cond }]), `${stamp()}_${R.kind}_chart.xlsx`, XLSX_TYPE);
   });
 
-  // ---------- 不良率の比較 ----------
   st.prop = [{ name: '', n: '', x: '' }, { name: '', n: '', x: '' }];
   function renderPropRows() {
     $('#propBody').innerHTML = st.prop.map((r, i) =>
@@ -846,7 +791,6 @@
   renderPropRows();
   $('#propBody').addEventListener('input', e => { const t = e.target; if (t.dataset.i == null) return; st.prop[+t.dataset.i][t.dataset.k] = t.value; t.classList.remove('bad'); });
   $('#propBody').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; st.prop.splice(+b.dataset.del, 1); renderPropRows(); });
-  // Excel の範囲（名前・検査数・不良数）の貼り付け
   $('#propBody').addEventListener('paste', e => {
     const t = e.target; if (t.dataset.i == null) return;
     const txt = (e.clipboardData || window.clipboardData).getData('text');
@@ -855,7 +799,6 @@
     const lines = txt.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '').map(l => l.split('\t'));
     const keys = ['name', 'n', 'x'], c0 = keys.indexOf(t.dataset.k);
     let r0 = +t.dataset.i;
-    // 1 行目が見出し（数値の欄が数値でない）なら飛ばす
     if (lines.length > 1 && c0 === 0 && lines[0].length >= 2 && toNum(lines[0][1]) == null) lines.shift();
     lines.forEach((cells, j) => {
       const r = r0 + j;
@@ -891,7 +834,6 @@
       R.two = S.twoProp(a.x, a.n, b.x, b.n, alpha);
       if (a.x + b.x === 0) return err('どちらの群も不良が0個なので比較できません。');
       if (a.x + b.x === a.n + b.n) return err('どちらの群もすべて不良なので比較できません。');
-      // 判定に使う検定：期待度数が 5 以上なら z 検定、5 未満の欄があれば Fisher の正確検定
       R.useFisher = R.two.minExpected < 5;
       log.push(R.useFisher ? ['warn', `期待度数の最小が${sig(R.two.minExpected, 3)}で5未満なので、正規近似のz検定は使わず、Fisherの正確検定で判定しました。`]
         : ['info', `期待度数の最小は${sig(R.two.minExpected, 3)}で5以上なので、z検定で判定しました（Fisherの正確検定も参考に表示）。`]);
@@ -958,8 +900,6 @@
     download(X.writeXlsx([{ name: '群ごと', rows: g }, { name: '検定', rows: t }]), `${stamp()}_proportion_test.xlsx`, XLSX_TYPE);
   });
 
-  // ---------- ④ 印刷・PDF ----------
-  // 印刷は常にライト表示にする（グラフの色も描き直す）
   let themeBeforePrint = null;
   window.addEventListener('beforeprint', () => {
     themeBeforePrint = document.documentElement.getAttribute('data-theme');
@@ -972,19 +912,17 @@
   $('#printCap').addEventListener('click', () => window.print());
   $('#printTest').addEventListener('click', () => window.print());
 
-  // ---------- 画面で入力（直接入力・自動保存） ----------
   const GRID_KEY = 'cpk-calc-grid-v1', SRC_KEY = 'cpk-calc-src';
   const store = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   };
   st.src = 'file';
-  let fileState = null; // 「ファイル・貼り付け」に戻したときに元の状態に戻すため
-  const knownCols = new Set(); // 自動で解析対象に入れた項目（外した項目を勝手に戻さない）
+  let fileState = null;
+  const knownCols = new Set();
   const grid = G.create($('#gridWrap'), {
     onChange: () => { gridChangedSoon(); },
     onRename: (oldName, newName) => {
-      // 項目名を変えても、規格値と解析対象を引き継ぐ
       if (!oldName || oldName === newName) return;
       if (st.spec[oldName] && !st.spec[newName]) { st.spec[newName] = st.spec[oldName]; delete st.spec[oldName]; }
       st.targets = st.targets.map(t => t === oldName ? newName : t);
@@ -997,7 +935,6 @@
     st.fileName = '画面で入力したデータ'; st.sheet = 0;
     st.firstRowData = false; st.firstColData = true; st.dir = '列方向';
   }
-  // 数値が 2 個以上入った新しい項目は、自動で解析対象に入れる
   function autoTargets() {
     grid.model.cols.forEach((col, c) => {
       const name = String(col.name).trim(); if (!name || col.type !== 'num' || knownCols.has(name)) return;
@@ -1020,7 +957,6 @@
       $('#gSaved').textContent = ok ? `自動保存しました（${new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}）` : 'このブラウザでは保存できません（プライベートモードなど）';
     }, 400);
   }
-  // 入力に合わせて結果を更新（一度「解析する」を押したあと）
   function liveSoon() {
     if (st.src !== 'grid' || !$('#liveUpdate').checked || !st.capResult) return;
     clearTimeout(liveTimer);
@@ -1066,7 +1002,6 @@
     download(X.writeXlsx([{ name: '測定値', rows: grid.toRows() }]), `${stamp()}_測定値.xlsx`, XLSX_TYPE);
   });
 
-  // ---------- 必要なデータ数の目安（計画用） ----------
   function renderPlanner() {
     const c = parseFloat($('#pnC').value), t = parseFloat($('#pnT').value), a = parseFloat($('#pnA').value);
     const out = $('#pnOut');
@@ -1075,7 +1010,6 @@
     let h = n == null
       ? `<div><span class="big">届きません</span>　見込みのPpk（${c}）が示したい値（${t}）以下のため、データを増やしても下限は${t}以上になりません。</div>`
       : `<div>必要なデータ数：<span class="big">${n.toLocaleString('ja-JP')}</span> 個　<span class="hint">（Ppkが${c}のとき、${Math.round((1 - a) * 100)}%信頼区間の下限が${t}以上になる最小の数）</span></div>`;
-    // 見込みの Ppk ごとの早見表
     let cs = [1.4, 1.5, 1.67, 1.8, 2.0, 2.33, 2.5, 3.0].filter(v => v > t + 1e-9).slice(0, 6);
     if (cs.length < 3) cs = [1.1, 1.2, 1.33, 1.5].map(k => +(t * k).toFixed(2));
     h += '<table><thead><tr><th class="l">見込みのPpk</th>' + cs.map(v => `<th>${v.toFixed(2)}</th>`).join('') + '</tr></thead><tbody><tr><td class="l">必要なデータ数</td>' +
@@ -1085,7 +1019,6 @@
   ['#pnC', '#pnT', '#pnA'].forEach(id => $(id).addEventListener('input', renderPlanner));
   renderPlanner();
 
-  // ---------- 起動 ----------
   applyTheme(theme);
   if (store.get(SRC_KEY) === 'grid') setSource('grid', { silent: false });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

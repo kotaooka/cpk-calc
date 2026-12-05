@@ -1,7 +1,3 @@
-// Excel 入出力のテスト（tests/test.js から呼ばれる）
-//   1. openpyxl で作ったファイル・Excel で作ったサンプルを読み、openpyxl で読んだ値と照合
-//   2. ふりがな（rPh）・エスケープ・CSV の読み込み
-//   3. 書き出したファイルを自分で読み戻し、さらに openpyxl でも読めることを確認（python が使える環境のみ）
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), { spawnSync } = require('child_process');
 const X = require('../js/xlsx.js');
 const inflate = async d => new Uint8Array(zlib.inflateRawSync(d));
@@ -15,7 +11,6 @@ module.exports = async function (check, fails, count) {
     same(`${file} シート名`, wb.sheets.map(s => s.name), e.map(s => s.name));
     e.forEach((s, i) => same(`${file} ${s.name} の全セル`, wb.sheets[i].cells, s.cells));
   }
-  // ふりがな・エスケープ
   same('ふりがなを除く', X.richText('<r><t>外径</t></r><rPh sb="0" eb="2"><t>ガイケイ</t></rPh><phoneticPr fontId="1"/>'), '外径');
   same('エスケープ', X.richText('<t>A&amp;B &lt;1&gt; &#x3C6;_x000D_</t>'), 'A&B <1> φ\r');
   same('インライン文字列と型', X.parseSheet('<sheetData><row r="2"><c r="B2" t="inlineStr"><is><t>あ</t></is></c><c r="C2" t="b"><v>1</v></c><c r="D2" t="e"><v>#DIV/0!</v></c><c r="E2" t="str"><v>式</v></c><c r="F2"><v>2.5</v></c></row></sheetData>', []),
@@ -25,7 +20,6 @@ module.exports = async function (check, fails, count) {
   same('TSV', X.readCsv('a\tb\n1\t2\n').sheets[0].cells, [[0, 0, 'a'], [0, 1, 'b'], [1, 0, 1], [1, 1, 2]]);
   same('列文字', [X.colName(0), X.colName(25), X.colName(26), X.colName(701), X.colIndex('AA'), X.colIndex('ZZ')], ['A', 'Z', 'AA', 'ZZ', 26, 701]);
 
-  // 書き出し → 読み戻し
   const rows = [['解析対象', 'Cpk', '備考'], ['外径 φ10', 1.23456789012345, 'A&B <x>'], ['長さ', -0.5, null], ['空', null, '']];
   const out = X.writeXlsx([{ name: '工程能力', rows }, { name: '検定/結果?', rows: [['F値'], [2.5]] }]);
   const back = await X.readXlsx(out, inflate);

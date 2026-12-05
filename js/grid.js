@@ -1,10 +1,6 @@
-// 測定値を画面で入力する表
-//   model = { cols: [{ name, type: 'num' | 'text' }], rows: [[文字列, ...], ...] }
-//   Enter で下へ（最後の行なら行を増やす）、Shift+Enter で上へ、矢印キーで移動、複数セルの貼り付けに対応
 (function (root) {
   'use strict';
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  // 全角数字・記号を半角にして数値に変換（数値でなければ null）
   function toNum(v) {
     if (v == null) return null;
     const s = String(v).replace(/[０-９．－＋]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[−ー]/g, '-').replace(/,/g, '').trim();
@@ -14,7 +10,6 @@
 
   function emptyModel() { return { cols: [{ name: '項目1', type: 'num' }], rows: Array.from({ length: 20 }, () => ['']) }; }
 
-  // opts: { onChange(model, info), onRename(oldName, newName) }
   function create(container, opts) {
     let model = emptyModel();
 
@@ -53,7 +48,6 @@
     function focusCell(r, c) {
       const el = cell(r, c); if (!el) return;
       el.focus(); el.select();
-      // 固定見出しに隠れないようにスクロール
       const wrap = container, top = el.getBoundingClientRect().top - wrap.getBoundingClientRect().top;
       if (top < 60) wrap.scrollTop -= 60 - top;
     }
@@ -79,7 +73,6 @@
     });
     container.addEventListener('change', e => {
       const t = e.target;
-      // 数値の列は、入力を終えたときに全角数字などを半角にそろえる
       if (t.dataset.r != null) {
         const r = +t.dataset.r, c = +t.dataset.c, n = toNum(t.value);
         if (model.cols[c].type === 'num' && n != null && String(n) !== t.value.trim() && /[０-９．－＋−ー,]/.test(t.value)) { t.value = String(n); model.rows[r][c] = t.value; changed({ cell: [r, c] }); }
@@ -105,16 +98,14 @@
       else if (e.key === 'ArrowLeft' && t.selectionStart === 0 && t.selectionEnd === 0) go(r, c - 1);
       else if (e.key === 'ArrowRight' && t.selectionStart === t.value.length) go(r, c + 1);
     });
-    // Excel などからの複数セルの貼り付け
     container.addEventListener('paste', e => {
       const t = e.target; if (t.dataset.r == null) return;
       const text = e.clipboardData && e.clipboardData.getData('text/plain');
-      if (!text || !/[\t\n]/.test(text.replace(/\r?\n$/, ''))) return; // 1 セル分は通常の貼り付け
+      if (!text || !/[\t\n]/.test(text.replace(/\r?\n$/, ''))) return;
       e.preventDefault();
       const lines = text.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(l => l.split('\t'));
       let r0 = +t.dataset.r; const c0 = +t.dataset.c;
       const width = Math.max(...lines.map(l => l.length));
-      // 1 行目に数値でない値があれば、項目名として使う
       const header = lines[0].some(v => v.trim() && toNum(v) == null) && lines.length > 1;
       const body = header ? lines.slice(1) : lines;
       while (model.cols.length < c0 + width) model.cols.push({ name: `項目${model.cols.length + 1}`, type: 'num' });
@@ -125,7 +116,6 @@
           const old = model.cols[c].name, nm = lines[0][j].trim();
           if (old !== nm) { model.cols[c].name = nm; opts.onRename && opts.onRename(old, nm); }
         }
-        // 貼り付けた値に数値でないものが多い列は「文字」にする
         const vals = body.map(l => (l[j] ?? '').trim()).filter(Boolean);
         if (vals.length && vals.filter(v => toNum(v) == null).length > vals.length / 2) model.cols[c].type = 'text';
       }
@@ -149,7 +139,6 @@
       addRows(n) { addRows(n); render(); },
       clear() { model = emptyModel(); render([0, 0]); changed({ clear: true }); },
       hasData() { return model.rows.some(r => r.some(v => String(v).trim())); },
-      // ワークブックのセル [行, 列, 値] に変換（1 行目は項目名）
       toCells() {
         const cells = [];
         const names = new Set();
@@ -165,7 +154,6 @@
         }));
         return cells;
       },
-      // Excel に保存する行（見出し＋値）
       toRows() {
         const last = model.rows.reduce((m, row, i) => row.some(v => String(v).trim()) ? i : m, -1);
         return [model.cols.map(c => c.name), ...model.rows.slice(0, last + 1).map(row => row.map((v, c) => {
