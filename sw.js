@@ -1,4 +1,4 @@
-const VERSION = 'v1.3.10';
+const VERSION = 'v1.3.11';
 const APP_CACHE = `cpk-calc-${VERSION}`;
 const FONT_CACHE = 'cpk-calc-fonts';
 
