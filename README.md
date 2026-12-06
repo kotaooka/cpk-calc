@@ -1,15 +1,35 @@
-# 工程能力解析（cpk-calc）
+<div align="center">
 
-Excel の測定データから **Cp・Cpk・Pp・Ppk**、管理図、ヒストグラムなどを計算する Web ツールです。2群の **F検定・t検定・相関** にも対応しています。
+<img src="icons/icon-512.png" width="112" alt="">
 
-**https://kotaooka.github.io/cpk-calc/**
+<h1>工程能力解析（cpk-calc）</h1>
+
+<p><b>Excel の測定データから Cp・Cpk・Pp・Ppk、管理図、ヒストグラムなどを計算する Web ツールです。</b><br>
+2群の <b>F検定・t検定・相関</b> にも対応しています。</p>
+
+<p>
+<a href="https://kotaooka.github.io/cpk-calc/"><b>Web 版を開く</b></a> ·
+<a href="https://kotaooka.github.io/qc-workbench/"><b>QC Workbench</b></a> ·
+<a href="#できること"><b>できること</b></a> ·
+<a href="#計算の検証"><b>計算の検証</b></a>
+</p>
+
+<p>
+<a href="https://github.com/kotaooka/cpk-calc/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/kotaooka/cpk-calc/test.yml?branch=main&style=flat&label=tests" alt="tests"></a>
+<img src="https://img.shields.io/badge/PWA-offline-1d5c96?style=flat" alt="PWA offline">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/kotaooka/cpk-calc?style=flat&color=1d5c96" alt="License"></a>
+</p>
+
+<p>
+<img src="docs/screenshots/capability.png" width="800" alt="工程能力解析の結果">
+</p>
+
+</div>
 
 - インストールは不要で、ブラウザで開くだけで使えます
 - **入力したデータやファイルは、この端末の外に送りません**。ファイルの読み込みと計算はすべてブラウザの中で行います
 - 画面の字体（BIZ UDPゴシック・IBM Plex Mono）は Google Fonts から読み込むため、開いたときに Google のサーバーへ接続します
 - 一度開けば**オフラインでも動きます**。スマートフォンやPCにアプリとして追加することもできます
-
-![工程能力解析の結果](docs/screenshots/capability.png)
 
 ![画面で入力](docs/screenshots/input.png)
 
