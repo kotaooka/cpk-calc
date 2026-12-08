@@ -1,5 +1,7 @@
 (function (root) {
   'use strict';
+  // 画面の文は I18N.t（js/i18n.js）で英語にする
+  const tr = (root.I18N && root.I18N.t) || ((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (a[i] === undefined ? m : String(a[i]))));
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   function toNum(v) {
     if (v == null) return null;
@@ -8,22 +10,22 @@
   }
   const MIN_ROWS = 10;
 
-  function emptyModel() { return { cols: [{ name: '項目1', type: 'num' }], rows: Array.from({ length: 20 }, () => ['']) }; }
+  function emptyModel() { return { cols: [{ name: tr('項目{0}', 1), type: 'num' }], rows: Array.from({ length: 20 }, () => ['']) }; }
 
   function create(container, opts) {
     let model = emptyModel();
 
     function fixShape() {
-      if (!model.cols.length) model.cols.push({ name: '項目1', type: 'num' });
+      if (!model.cols.length) model.cols.push({ name: tr('項目{0}', 1), type: 'num' });
       for (const r of model.rows) { while (r.length < model.cols.length) r.push(''); r.length = model.cols.length; }
       while (model.rows.length < MIN_ROWS) model.rows.push(model.cols.map(() => ''));
     }
     function colStat(c) {
-      if (model.cols[c].type === 'text') { const n = model.rows.filter(r => String(r[c]).trim()).length; return n ? `${n}件` : ''; }
+      if (model.cols[c].type === 'text') { const n = model.rows.filter(r => String(r[c]).trim()).length; return n ? tr('{0}件', n) : ''; }
       const v = model.rows.map(r => toNum(r[c])).filter(x => x != null);
       if (!v.length) return '';
       const m = v.reduce((a, b) => a + b, 0) / v.length;
-      return `n=${v.length}　平均${+m.toPrecision(6)}`;
+      return tr('n={0}　平均{1}', v.length, +m.toPrecision(6));
     }
     const isBad = (c, v) => model.cols[c].type === 'num' && String(v).trim() !== '' && toNum(v) == null;
 
@@ -31,14 +33,14 @@
       fixShape();
       const C = model.cols;
       let h = '<table class="grid"><thead><tr><th class="rn">#</th>' + C.map((col, c) =>
-        `<th><div class="gh"><input type="text" data-name="${c}" value="${esc(col.name)}" aria-label="項目名${c + 1}">` +
-        `<div class="gsub"><select data-type="${c}" aria-label="列の種類"><option value="num"${col.type === 'num' ? ' selected' : ''}>数値</option><option value="text"${col.type === 'text' ? ' selected' : ''}>文字</option></select>` +
-        `<button type="button" class="gdel" data-del="${c}" title="この列を削除" aria-label="この列を削除">✕</button></div>` +
+        `<th><div class="gh"><input type="text" data-name="${c}" value="${esc(col.name)}" aria-label="${esc(tr('項目名{0}', c + 1))}">` +
+        `<div class="gsub"><select data-type="${c}" aria-label="${esc(tr('列の種類'))}"><option value="num"${col.type === 'num' ? ' selected' : ''}>${esc(tr('数値'))}</option><option value="text"${col.type === 'text' ? ' selected' : ''}>${esc(tr('文字'))}</option></select>` +
+        `<button type="button" class="gdel" data-del="${c}" title="${esc(tr('この列を削除'))}" aria-label="${esc(tr('この列を削除'))}">✕</button></div>` +
         `<span class="gstat" data-stat="${c}">${esc(colStat(c))}</span></div></th>`).join('') + '</tr></thead><tbody>';
       model.rows.forEach((row, r) => {
         h += `<tr><td class="rn">${r + 1}</td>` + row.map((v, c) => {
           const txt = C[c].type === 'text';
-          return `<td><input type="text" data-r="${r}" data-c="${c}" value="${esc(v)}" inputmode="${txt ? 'text' : 'decimal'}" autocomplete="off" class="${txt ? 'txt' : ''}${isBad(c, v) ? ' bad' : ''}" aria-label="${esc(C[c].name)} ${r + 1}行目"></td>`;
+          return `<td><input type="text" data-r="${r}" data-c="${c}" value="${esc(v)}" inputmode="${txt ? 'text' : 'decimal'}" autocomplete="off" class="${txt ? 'txt' : ''}${isBad(c, v) ? ' bad' : ''}" aria-label="${esc(tr('{0} {1}行目', C[c].name, r + 1))}"></td>`;
         }).join('') + '</tr>';
       });
       container.innerHTML = h + '</tbody></table>';
@@ -84,7 +86,7 @@
       const b = e.target.closest('[data-del]'); if (!b) return;
       const c = +b.dataset.del;
       const has = model.rows.some(r => String(r[c]).trim());
-      if (has && !confirm(`「${model.cols[c].name}」の列を削除します。入力した値も消えます。よろしいですか？`)) return;
+      if (has && !confirm(tr('「{0}」の列を削除します。入力した値も消えます。よろしいですか？', model.cols[c].name))) return;
       model.cols.splice(c, 1); model.rows.forEach(r => r.splice(c, 1));
       render(); changed({ remove: c });
     });
@@ -108,7 +110,7 @@
       const width = Math.max(...lines.map(l => l.length));
       const header = lines[0].some(v => v.trim() && toNum(v) == null) && lines.length > 1;
       const body = header ? lines.slice(1) : lines;
-      while (model.cols.length < c0 + width) model.cols.push({ name: `項目${model.cols.length + 1}`, type: 'num' });
+      while (model.cols.length < c0 + width) model.cols.push({ name: tr('項目{0}', model.cols.length + 1), type: 'num' });
       fixShape();
       for (let j = 0; j < width; j++) {
         const c = c0 + j;
@@ -132,8 +134,8 @@
       render,
       addCol() {
         const used = new Set(model.cols.map(c => c.name)); let i = model.cols.length + 1;
-        while (used.has(`項目${i}`)) i++;
-        model.cols.push({ name: `項目${i}`, type: 'num' }); render(); changed({ add: true });
+        while (used.has(tr('項目{0}', i))) i++;
+        model.cols.push({ name: tr('項目{0}', i), type: 'num' }); render(); changed({ add: true });
         const nm = container.querySelector(`input[data-name="${model.cols.length - 1}"]`); if (nm) { nm.focus(); nm.select(); }
       },
       addRows(n) { addRows(n); render(); },
@@ -143,7 +145,7 @@
         const cells = [];
         const names = new Set();
         model.cols.forEach((col, c) => {
-          let nm = String(col.name).trim() || `項目${c + 1}`;
+          let nm = String(col.name).trim() || tr('項目{0}', c + 1);
           while (names.has(nm)) nm += '′';
           names.add(nm); cells.push([0, c, nm]);
         });

@@ -1,5 +1,7 @@
 (function (root) {
   'use strict';
+  // 画面の文は I18N.t（js/i18n.js）で英語にする。Node のテストでは日本語のまま
+  const tr = (root.I18N && root.I18N.t) || ((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (a[i] === undefined ? m : String(a[i]))));
 
 
   const LG = [676.5203681218851, -1259.1392167224028, 771.32342877765313,
@@ -322,22 +324,22 @@
   function sigmaFromGroups(groups) {
     const use = groups.filter(g => FACTORS[g.length]);
     const excluded = groups.length - use.length;
-    if (use.length < 2) return { sigma: null, reason: `サイズ2〜10のサブグループが${use.length}組しかないため群内変動を推定できません（2組以上必要）`, k: use.length, excluded };
+    if (use.length < 2) return { sigma: null, reason: tr('サイズ2〜10のサブグループが{0}組しかないため群内変動を推定できません（2組以上必要）', use.length), k: use.length, excluded };
     let s = 0;
     for (const g of use) s += (Math.max(...g) - Math.min(...g)) / factor(g.length, 'd2');
     const sizes = use.map(g => g.length), lo = Math.min(...sizes), hi = Math.max(...sizes);
-    return { sigma: s / use.length, method: lo === hi ? `R̄/d2（n=${lo}）` : `R/d2の平均（n=${lo}〜${hi}）`, k: use.length, excluded };
+    return { sigma: s / use.length, method: lo === hi ? tr('R̄/d2（n={0}）', lo) : tr('R/d2の平均（n={0}〜{1}）', lo, hi), k: use.length, excluded };
   }
   function sigmaWithin(x, m) {
     if (m === 1) {
-      if (x.length < 2) return { sigma: null, reason: 'データが2点未満のため移動範囲を計算できません', k: 0 };
+      if (x.length < 2) return { sigma: null, reason: tr('データが2点未満のため移動範囲を計算できません'), k: 0 };
       let s = 0;
       for (let i = 1; i < x.length; i++) s += Math.abs(x[i] - x[i - 1]);
-      return { sigma: s / (x.length - 1) / factor(2, 'd2'), method: 'MR̄/d2（移動範囲n=2）', k: x.length - 1 };
+      return { sigma: s / (x.length - 1) / factor(2, 'd2'), method: tr('MR̄/d2（移動範囲n=2）'), k: x.length - 1 };
     }
-    if (!FACTORS[m]) return { sigma: null, reason: `サブグループサイズ${m}の係数がありません`, k: 0 };
+    if (!FACTORS[m]) return { sigma: null, reason: tr('サブグループサイズ{0}の係数がありません', m), k: 0 };
     const { groups } = consecutiveGroups(x, m);
-    if (groups.length < 2) return { sigma: null, reason: `完全なサブグループが${groups.length}組しかないため群内変動を推定できません（2組以上必要）`, k: groups.length };
+    if (groups.length < 2) return { sigma: null, reason: tr('完全なサブグループが{0}組しかないため群内変動を推定できません（2組以上必要）', groups.length), k: groups.length };
     return sigmaFromGroups(groups);
   }
   function indices(mu, sigma, usl, lsl) {
@@ -384,22 +386,22 @@
     const mu = mean(x), s = sd(x, ddof);
     const w = groups ? sigmaFromGroups(groups) : sigmaWithin(x, m);
     let sw = w.sigma;
-    if (sw == null) notes.push(`Cp/Cpkを計算できません: ${w.reason}`);
+    if (sw == null) notes.push(tr('Cp/Cpkを計算できません: {0}', w.reason));
     else {
       if (groups) {
-        if (w.excluded) notes.push(`サイズが2〜10でないサブグループ${w.excluded}組はσ(群内) の推定から除外しました`);
-        if (w.k < RECOMMENDED_SUBGROUPS) notes.push(`サブグループ数が${w.k}組です（工程能力の調査では${RECOMMENDED_SUBGROUPS}組程度が目安）`);
+        if (w.excluded) notes.push(tr('サイズが2〜10でないサブグループ{0}組はσ(群内) の推定から除外しました', w.excluded));
+        if (w.k < RECOMMENDED_SUBGROUPS) notes.push(tr('サブグループ数が{0}組です（工程能力の調査では{1}組程度が目安）', w.k, RECOMMENDED_SUBGROUPS));
       } else if (m >= 2) {
         const left = n - w.k * m;
-        if (left) notes.push(`サブグループに満たない末尾${left}点はσ(群内) の推定から除外しました`);
-        if (w.k < RECOMMENDED_SUBGROUPS) notes.push(`サブグループ数が${w.k}組です（工程能力の調査では${RECOMMENDED_SUBGROUPS}組程度が目安）`);
-      } else if (n - 1 < RECOMMENDED_SUBGROUPS) notes.push(`移動範囲が${n - 1}個です（${RECOMMENDED_SUBGROUPS}個程度が目安）`);
-      if (sw === 0) { notes.push('σ(群内) が0のためCp/Cpkを計算できません'); sw = null; }
+        if (left) notes.push(tr('サブグループに満たない末尾{0}点はσ(群内) の推定から除外しました', left));
+        if (w.k < RECOMMENDED_SUBGROUPS) notes.push(tr('サブグループ数が{0}組です（工程能力の調査では{1}組程度が目安）', w.k, RECOMMENDED_SUBGROUPS));
+      } else if (n - 1 < RECOMMENDED_SUBGROUPS) notes.push(tr('移動範囲が{0}個です（{1}個程度が目安）', n - 1, RECOMMENDED_SUBGROUPS));
+      if (sw === 0) { notes.push(tr('σ(群内) が0のためCp/Cpkを計算できません')); sw = null; }
     }
     const [Cp, Cpk, Cpu, Cpl] = indices(mu, sw, usl, lsl);
     const [Pp, Ppk, Ppu, Ppl] = indices(mu, s, usl, lsl);
     if (Cpk != null && Ppk != null && Ppk > 0 && Cpk / Ppk > 1.33)
-      notes.push('CpkがPpkを大きく上回っています。サブグループ間の変動（平均のずれ・ドリフト）が大きく、工程が統計的管理状態にない可能性があります。管理図を確認してください');
+      notes.push(tr('CpkがPpkを大きく上回っています。サブグループ間の変動（平均のずれ・ドリフト）が大きく、工程が統計的管理状態にない可能性があります。管理図を確認してください'));
     return {
       n, mean: mu, sigmaWithin: sw, sigmaWithinMethod: sw != null ? w.method : null, subgroups: w.k, sigmaOverall: s,
       Cp, Cpk, Cpu, Cpl, Pp, Ppk, Ppu, Ppl, PpCI: cpCI(Pp, n, alpha), PpkCI: cpkCI(Ppk, n, alpha),

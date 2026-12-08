@@ -1,5 +1,7 @@
 (function (root) {
   'use strict';
+  // 画面の文は I18N.t（js/i18n.js）で英語にする。Node のテストでは日本語のまま
+  const tr = (root.I18N && root.I18N.t) || ((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (a[i] === undefined ? m : String(a[i]))));
 
   const u16 = (b, o) => b[o] | (b[o + 1] << 8);
   const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
@@ -16,13 +18,13 @@
     for (let i = b.length - 22; i >= Math.max(0, b.length - 22 - 65535); i--) {
       if (u32(b, i) === 0x06054b50) { eocd = i; break; }
     }
-    if (eocd < 0) throw new Error('Excel（.xlsx）ファイルとして読み込めません。旧形式の .xlsの場合は、Excelで .xlsxに保存し直してください');
+    if (eocd < 0) throw new Error(tr('Excel（.xlsx）ファイルとして読み込めません。旧形式の .xlsの場合は、Excelで .xlsxに保存し直してください'));
     const count = u16(b, eocd + 10);
     let p = u32(b, eocd + 16);
     const files = {};
     const dec = new TextDecoder('utf-8');
     for (let i = 0; i < count; i++) {
-      if (u32(b, p) !== 0x02014b50) throw new Error('ZIPの中央ディレクトリが壊れています');
+      if (u32(b, p) !== 0x02014b50) throw new Error(tr('ZIPの中央ディレクトリが壊れています'));
       const method = u16(b, p + 10), csize = u32(b, p + 20), nlen = u16(b, p + 28), elen = u16(b, p + 30), clen = u16(b, p + 32);
       const local = u32(b, p + 42);
       const name = dec.decode(b.subarray(p + 46, p + 46 + nlen));
@@ -32,7 +34,7 @@
       files[name] = async () => {
         if (method === 0) return raw;
         if (method === 8) return inflateRaw(raw);
-        throw new Error(`未対応の圧縮方式です（${method}）`);
+        throw new Error(tr('未対応の圧縮方式です（{0}）', method));
       };
     }
     return files;
@@ -91,7 +93,7 @@
     const dec = new TextDecoder('utf-8');
     const text = async name => { const f = files[name]; return f ? dec.decode(await f()) : null; };
     const wb = await text('xl/workbook.xml');
-    if (!wb) throw new Error('Excel（.xlsx）ファイルとして読み込めません（xl/workbook.xmlがありません）');
+    if (!wb) throw new Error(tr('Excel（.xlsx）ファイルとして読み込めません（xl/workbook.xmlがありません）'));
     const rels = (await text('xl/_rels/workbook.xml.rels')) || '';
     const target = {};
     for (const m of rels.matchAll(/<Relationship\b([^>]*)\/?>/g)) target[attr(m[1], 'Id')] = attr(m[1], 'Target');
@@ -107,7 +109,7 @@
       if (xml == null) continue;
       sheets.push({ name, cells: parseSheet(xml, shared) });
     }
-    if (!sheets.length) throw new Error('ワークシートが見つかりません');
+    if (!sheets.length) throw new Error(tr('ワークシートが見つかりません'));
     return { sheets };
   }
   function parseSheet(xml, shared) {

@@ -6,6 +6,9 @@
 <title>工程能力指数（Cp・Cpk）計算ツール｜Pp・Ppk・管理図</title>
 <meta name="description" content="Excelの測定データからCp・Cpk・Pp・Ppk、管理図、ヒストグラム、F検定・t検定・相関をブラウザだけで計算する">
 <link rel="canonical" href="https://kotaooka.github.io/cpk-calc/">
+<link rel="alternate" hreflang="ja" href="https://kotaooka.github.io/cpk-calc/">
+<link rel="alternate" hreflang="en" href="https://kotaooka.github.io/cpk-calc/en/">
+<link rel="alternate" hreflang="x-default" href="https://kotaooka.github.io/cpk-calc/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="QC Workbench">
 <meta property="og:title" content="工程能力指数（Cp・Cpk）計算ツール｜Pp・Ppk・管理図">
@@ -16,6 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="工程能力解析：Cp・Cpk・Pp・Ppk、管理図、F検定・t検定・相関、必要データ数">
 <meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d5c96" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#11161b" media="(prefers-color-scheme: dark)">
@@ -26,6 +30,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "工程能力解析", "description": "Excelの測定データからCp・Cpk・Pp・Ppk、管理図、ヒストグラム、F検定・t検定・相関をブラウザだけで計算する", "url": "https://kotaooka.github.io/cpk-calc/", "inLanguage": "ja", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}}
+</script>
 <script>
   try { const t = localStorage.getItem("qc-workbench-theme") ?? localStorage.getItem("cpk-calc-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) { }
 </script>
@@ -72,7 +79,8 @@ header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; b
 .brand .home { font-size: .78rem; color: var(--muted); text-decoration: none; margin-right: -6px; }
 .brand .home:hover { color: var(--accent); text-decoration: underline; }
 .brand .crumb { font-size: .78rem; color: var(--muted); margin-right: -6px; }
-.brand .theme { margin-left: auto; }
+.brand .acts { margin-left: auto; display: flex; gap: 8px; }
+.brand .lang { text-decoration: none; }
 nav.tabs { display: flex; gap: 4px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
 nav.tabs::-webkit-scrollbar { display: none; }
 nav.tabs button { flex: 0 0 auto; border: 0; background: none; color: var(--ink2); font: inherit; font-size: .92rem; padding: 8px 12px 10px; cursor: pointer; border-bottom: 3px solid transparent; }
@@ -240,7 +248,7 @@ footer a { color: inherit; }
     <div class="brand">
       <a class="home" href="https://kotaooka.github.io/qc-workbench/" title="QC Workbench（ツール一覧）へ戻る">QC Workbench</a><span class="crumb" aria-hidden="true">›</span><h1>工程能力解析</h1>
       <span class="std">Cp・Cpk・Pp・Ppk ／ 管理図 ／ F検定・t検定・相関 ／ 計数値の管理図・不良率の比較</span>
-      <button class="btn small theme" id="themeBtn" type="button" aria-label="表示テーマを切り替え">表示：自動</button>
+      <span class="acts"><a class="btn small lang" href="en/" hreflang="en" lang="en">English</a><button class="btn small theme" id="themeBtn" type="button" aria-label="表示テーマを切り替え">表示：自動</button></span>
     </div>
     <nav class="tabs" role="tablist">
       <button role="tab" aria-selected="true" data-tab="cap" type="button">工程能力解析</button>
@@ -986,6 +994,7 @@ t検定およびF検定を用いて、グループ間の平均値や分散の違
   </footer>
 </main>
 <div class="toast" id="toast" hidden></div>
+<script src="js/i18n.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/spec.js"></script>
 <script src="js/grid.js"></script>

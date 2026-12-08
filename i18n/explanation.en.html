@@ -1,0 +1,512 @@
+<h2>Guide</h2>
+<p>This guide explains what each statistic and chart in the tool means, how it is calculated, how to read the charts, and how to use the results in practice.<br />
+Working through the sections in order gives you what you need to understand the state of a process and improve it.</p>
+<hr />
+<h3>1. Basic statistics and the shape of the distribution</h3>
+<h4>1.1 Mean and standard deviation</h4>
+<ul>
+<li><strong>Mean</strong>:<br />
+    The central value of the whole process, used as a representative value.</li>
+<li><strong>Standard deviation</strong>:<br />
+    How far the data points are from the mean, expressed as a number. It shows the variation of the process.<br />
+    The smaller the standard deviation, the more closely the data cluster around the mean.</li>
+</ul>
+<h4>1.2 Kurtosis and skewness</h4>
+<ul>
+<li><strong>Skewness</strong>:<br />
+    Measures how symmetric the distribution is.  <ul>
+<li>|skewness| &lt; 0.5: nearly symmetric  </li>
+<li>0.5 ≤ |skewness| &lt; 1.0: moderately skewed  </li>
+<li>|skewness| ≥ 1.0: clearly skewed</li>
+</ul>
+</li>
+<li><strong>Kurtosis</strong>:<br />
+    Shows how sharp the peak is and how heavy the tails are (how readily outliers occur). For excess kurtosis, the normal distribution is 0.  <ul>
+<li>−0.5 to 0.5: close to normal  </li>
+<li>0.5 to 1 or −0.5 to −1: somewhat peaked or flat  </li>
+<li>|kurtosis| &gt; 1: very heavy tails or a flat peak; outliers have a large effect</li>
+</ul>
+</li>
+</ul>
+<p>These basic statistics are the starting point when you check the normality of the data with the histogram and Q-Q plot.</p>
+<hr />
+<h3>2. How to read the charts</h3>
+<h4>2.1 Histogram</h4>
+<ul>
+<li><strong>Purpose</strong>:<br />
+    Shows at a glance how the data are distributed, where they cluster, and whether there are outliers.</li>
+<li><strong>How to read it</strong>:  <ul>
+<li>Horizontal axis: ranges of measured values  </li>
+<li>Vertical axis: number of values in each range (frequency)</li>
+</ul>
+</li>
+<li><strong>What to look for</strong>:  <ul>
+<li>Where the data are concentrated  </li>
+<li>Whether there are two or more peaks (bimodal)  </li>
+<li>Whether a long right or left tail shows an asymmetric distribution</li>
+</ul>
+</li>
+<li><strong>Capability histogram</strong>:<br />
+    The tool's histogram shows the specification limits (USL, LSL) and two normal curves drawn from the mean and σ. The solid curve uses the σ of all the data (matching Pp and Ppk); the dashed curve uses the within-subgroup σ (matching Cp and Cpk). When the two widths differ a lot, the variation between subgroups is large.</li>
+</ul>
+<h4>2.2 Q-Q plot</h4>
+<ul>
+<li><strong>Purpose</strong>:<br />
+    Checks visually whether the data follow a normal distribution.</li>
+<li><strong>How to read it</strong>:<br />
+    The theoretical quantiles of the normal distribution are plotted against the measured quantiles. Ideally the points lie on a straight line.</li>
+<li><strong>What to look for</strong>:<br />
+    Points far from the line show a departure from normality (and may point to outliers).</li>
+</ul>
+<h4>2.3 Probability density</h4>
+<ul>
+<li><strong>Purpose</strong>:<br />
+    Compares the normal curve with the data and shows where the mean and ±3σ lie.</li>
+<li><strong>How to read it</strong>:  <ul>
+<li>Check the shape of the curve, the position of the peak, and the spread of the tails  </li>
+<li>Check where the specification limits (USL, LSL) fall and how much they overlap the curve</li>
+</ul>
+</li>
+<li><strong>What to look for</strong>:<br />
+    The positions of the mean and ±3σ help you assess the risk of the process.</li>
+</ul>
+<h4>2.4 X-bar chart and I chart</h4>
+<h5>X-bar chart</h5>
+<ul>
+<li><strong>Purpose</strong>:<br />
+    Plots the subgroup means in time order to monitor the center and variation of the process.</li>
+<li><strong>How to read it</strong>:  <ul>
+<li>Horizontal axis: subgroup number  </li>
+<li>Vertical axis: subgroup mean  </li>
+<li>The control limits come from the grand mean and the within-subgroup variation (using the A2 constant).</li>
+</ul>
+</li>
+<li><strong>What to look for</strong>:  <ul>
+<li>Whether nearly all points are within the control limits  </li>
+<li>Whether there are runs on one side or sudden changes</li>
+</ul>
+</li>
+</ul>
+<h5>I chart (individuals chart)</h5>
+<ul>
+<li><strong>Purpose</strong>:<br />
+    Plots each measured value as is to follow process variation as it happens.</li>
+<li><strong>How to read it</strong>:  <ul>
+<li>Horizontal axis: order in which the data were taken  </li>
+<li>Vertical axis: each measured value  </li>
+<li>It is read together with the variation between neighboring points (the moving range, MR chart).</li>
+</ul>
+</li>
+<li><strong>What to look for</strong>:  <ul>
+<li>Whether outliers or sudden changes appear  </li>
+<li>It suits real-time monitoring but is sensitive to outliers</li>
+</ul>
+</li>
+</ul>
+<h4>2.5 R chart / MR chart</h4>
+<ul>
+<li><strong>Purpose</strong>:<br />
+    Evaluates the variation within the process from the range of each subgroup or the moving range of neighboring points.</li>
+<li><strong>How to read it</strong>:  <ul>
+<li>Horizontal axis: subgroup number or observation order  </li>
+<li>Vertical axis: range of each subgroup or moving range</li>
+</ul>
+</li>
+<li><strong>What to look for</strong>:<br />
+    If the ranges fluctuate a lot or there are sudden jumps, suspect an unstable process.</li>
+</ul>
+<h4>2.6 s chart</h4>
+<ul>
+<li><strong>Purpose</strong>:<br />
+    Plots the standard deviation of each subgroup to monitor changes in process variation.</li>
+<li><strong>How to read it</strong>:  <ul>
+<li>Horizontal axis: subgroup number  </li>
+<li>Vertical axis: standard deviation of each subgroup</li>
+</ul>
+</li>
+<li><strong>What to look for</strong>:<br />
+    Compare with the control limits to see whether the variation is constant.<br />
+    Large changes point to where the process can be improved.</li>
+</ul>
+<h4>2.7 Tests for special causes</h4>
+<p>Even inside the control limits, a pattern in the points can mean that a special cause is acting on the process. The tool applies the 8 tests of JIS Z 9020-2 (ISO 7870-2) to the X̄ chart and I chart. The R, MR, and s charts are checked only for points beyond the control limits (test 1).</p>
+<p>The distance from the center line is measured in units of σ of the plotted statistic (one third of the distance to the control limit): within ±1σ is zone C, 1σ to 2σ is zone B, and 2σ to 3σ is zone A.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1 point beyond a control limit (outside zone A)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>9 points in a row on one side of the center line</td>
+</tr>
+<tr>
+<td>3</td>
+<td>6 points in a row steadily increasing or decreasing</td>
+</tr>
+<tr>
+<td>4</td>
+<td>14 points in a row alternating up and down</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2 of 3 points in a row in zone A or beyond (same side)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>4 of 5 points in a row in zone B or beyond (same side)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>15 points in a row in zone C (within ±1σ of the center line)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>8 points in a row outside zone C (either side of the center line)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>On the chart, points that trip test 1 are red, and the point that completes any other test (the last point of the pattern) is orange. The tests that fired and the range of points are listed</li>
+<li>The more tests you use, the more often a false alarm occurs (a type I error). Treat a fired test as a reason to investigate the cause on the shop floor</li>
+</ul>
+<hr />
+<h3>3. Capability indices (Cp, Cpk, Pp, Ppk) and the defect rate</h3>
+<h4>3.1 Cp and Cpk versus Pp and Ppk (a different σ)</h4>
+<p>Following the definitions of the AIAG SPC manual, the tool separates the four indices by how σ is estimated.</p>
+<ul>
+<li><strong>Cp / Cpk (process capability indices)</strong>: computed with the <strong>within-subgroup σ, σ (within)</strong>. They reflect only the short-term variation within subgroups: the capability the process inherently has.  <ul>
+<li>Subgroup size 2 or more: σ (within) = R̄ / d2 (R̄ is the average subgroup range)  </li>
+<li>Subgroup size 1: σ (within) = MR̄ / d2 (average moving range of two neighboring points, d2 = 1.128)  </li>
+</ul>
+</li>
+<li><strong>Pp / Ppk (process performance indices)</strong>: computed with the <strong>standard deviation s of all the data</strong>. They include mean shifts and drift between subgroups: the variation of the product actually made.</li>
+</ul>
+<pre><code>Cp  = (USL - LSL) / (6 × σ(within))
+Cpk = min(USL - mean, mean - LSL) / (3 × σ(within))
+Pp  = (USL - LSL) / (6 × s)
+Ppk = min(USL - mean, mean - LSL) / (3 × s)
+</code></pre>
+<ul>
+<li><strong>One-sided specification</strong>: Cp and Pp are not defined and are shown as "―". Cpk and Ppk show the value for the side that has a limit (CPU = (USL - mean) / 3σ, CPL = (mean - LSL) / 3σ).</li>
+<li><strong>Interpretation</strong>: when the process is in statistical control, Cpk ≈ Ppk. <strong>If Cpk is clearly larger than Ppk, the variation between subgroups (mean shifts or drift) is large and the process is not in control.</strong> Cpk then overstates the actual product quality, so look for the cause in the control charts (the log shows a warning when Cpk / Ppk &gt; 1.33).</li>
+<li>A Cpk (Ppk) of 1.33 or more is generally regarded as a capable process.</li>
+</ul>
+<h4>3.2 Assumptions and cautions</h4>
+<ul>
+<li><strong>σ (within) assumes the data are in measurement (production) order.</strong> Subgroups are formed from the beginning in groups of the subgroup size, and a leftover partial subgroup at the end is not used for σ (within). For data whose order has no meaning (for example, a random collection of samples), Cp/Cpk have no meaning; use Pp/Ppk instead.</li>
+<li>With few subgroups, the estimate of σ (within) is unstable. About 25 subgroups (about 25 moving ranges for individuals) is typical for a capability study, and the log shows a warning when there are fewer.</li>
+<li><strong>Confidence intervals are shown for Pp and Ppk</strong> (Pp: chi-square distribution; Ppk: Bissell's approximation; both assume s is the sample standard deviation of n values). σ (within) from R̄/d2 has different degrees of freedom, so no confidence intervals are shown for Cp/Cpk.</li>
+<li>If you choose "Population (n)" for the overall standard deviation, the denominator of s is n instead of n − 1 (this affects only Pp/Ppk).</li>
+</ul>
+<h4>3.3 Defect rate formulas</h4>
+<ul>
+<li>
+<p><strong>Two-sided specification with Cp = Cpk = 1 (mean at the center of the specification)</strong><br />
+    For a normal distribution, about 99.73% of the data fall within ±3σ of the mean, so the defect rate is 
+    <code>defect rate = 2 × (1 - Φ(3)) ≈ 0.27%</code><br />
+    Φ(3) is the cumulative probability of the standard normal distribution up to 3 (≈ 0.99865).</p>
+</li>
+<li>
+<p><strong>One-sided specification with CPU (CPL) = 1</strong></p>
+<ul>
+<li><strong>CPU formula (upper limit only)</strong><br />
+<code>CPU = (USL - mean) / (3 × σ)</code>  </li>
+<li>The defect rate is then<br />
+<code>defect rate = 1 - Φ(3) ≈ 0.135%</code>  </li>
+</ul>
+</li>
+</ul>
+<h4>3.4 Expected nonconforming (ppm) and observed out-of-spec values</h4>
+<ul>
+<li><strong>Expected nonconforming</strong>: assuming the data follow a normal distribution, the share outside the specification is computed from the mean and σ in parts per million (ppm), with the percentage alongside (1 % = 10,000 ppm; % to 3 significant digits).<br />
+<code>upper = 1 - Φ((USL - mean) / σ)</code>, <code>lower = Φ((LSL - mean) / σ)</code><br />
+    The value using σ (within) (within, matching Cpk) and the value using the σ of all the data (overall, matching Ppk) are shown side by side. The overall value is closer to the defects you will actually see</li>
+<li><strong>Out of spec (observed)</strong>: the number of values in the data that actually fall outside the specification, and their share (ppm and %)</li>
+<li>For non-normal data, the expected nonconforming rate can be far off. Check the Shapiro-Wilk p-value and the Q-Q plot</li>
+</ul>
+<h4>3.5 Rating thresholds</h4>
+<ul>
+<li>In the analysis options you can choose the value used for rating (Cpk, Ppk, or the lower 95% confidence bound of Ppk) and the thresholds for ◎, ○, and △. The defaults are ◎ 1.67, ○ 1.33, and △ 1.00</li>
+<li>With little data, the estimates of Cpk and Ppk vary a lot. Rating by the lower 95% confidence bound of Ppk avoids overestimating capability because of a small sample (with n = 30 and Ppk = 1.33, the lower bound is about 0.97)</li>
+</ul>
+<h4>3.6 Required sample size</h4>
+<ul>
+<li>The estimate of Ppk varies more with less data. The tool works backward to show how many values are needed for the lower 95% confidence bound of Ppk (Bissell's approximation) to reach the threshold</li>
+<li>In the results, assuming the current Ppk continues, the tool shows the number needed for the "○ Good" threshold (1.33 by default). If the current Ppk is at or below the threshold, more data will not bring the lower bound up to it</li>
+<li>Before you start measuring, use "Required sample size" to plan from the expected Ppk and the value to demonstrate. To demonstrate 1.33 with a 95% confidence interval, you need about 51 values if the expected Ppk is 1.67, 20 if it is 2.00, and 166 if it is 1.50</li>
+<li>Cp and Cpk use σ (within) (R̄ / d2), whose degrees of freedom are handled differently, so this calculation is for Ppk</li>
+</ul>
+<hr />
+<h3>4. Subgroup size and the A2 constant</h3>
+<h4>4.1 What the A2 constant does</h4>
+<ul>
+<li>The <strong>A2 constant</strong> sets the control limits of the X-bar chart from the average subgroup range.<br />
+    The control limits are:
+    <code>control limits = grand mean ± (A2 × average subgroup range)</code>  </li>
+</ul>
+<h4>4.2 Subgroup size and A2</h4>
+<table>
+<thead>
+<tr>
+<th>Subgroup size</th>
+<th>A2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>1.88</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1.023</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.729</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.577</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0.483</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0.419</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.373</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0.337</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.308</td>
+</tr>
+</tbody>
+</table>
+<h4>4.3 Notes</h4>
+<ul>
+<li><strong>Small subgroups (for example, size 2 to 3)</strong>:<br />
+    The variation within each group has a large effect, so A2 is larger and the control limits are wider.</li>
+<li><strong>Large subgroups (for example, size 5 or more)</strong>:<br />
+    Subgroup means are more stable, so A2 is smaller and the control limits are narrower.</li>
+<li><strong>In practice</strong>:<br />
+    Choosing a suitable subgroup size is important both to avoid false alarms and to catch real process changes.</li>
+</ul>
+<h4>4.4 Subgroups from the values in a column</h4>
+<ul>
+<li>If you choose a lot number or date column in "Subgroups", data with the same value form one subgroup (in order of first appearance)</li>
+<li>When subgroup sizes differ, σ (within) is the average of R / d2(n) over the subgroups, and the control limits are calculated from each subgroup's size (they look like steps on the chart). When the sizes are equal, the results are the same as the usual R̄ / d2 and the A2, D3, D4, B3, B4 calculations</li>
+<li>Only subgroups of size 2 to 10, which have constants in the table, are used. Subgroups of size 1 or 11 and above are left out of σ (within) and the control charts, and their number is shown in the log (they are still included in Pp and Ppk)</li>
+</ul>
+<hr />
+<h3>5. t-test / F-test</h3>
+<h4>About the t-test</h4>
+<p>The <strong>t-test</strong> decides whether a difference in means between two groups is just chance or a real difference (a change in or a problem with the process).<br />
+In quality control it is used, for example, for the change in measurements before and after a process change, or to compare the means of two production lines.</p>
+<ul>
+<li>
+<p><strong>Paired t-test</strong><br />
+Used to compare data measured on the same items (for example, measurements of the same process before and after an improvement).<br />
+The values form pairs, and the test checks whether the differences within pairs are statistically significant against the null hypothesis that the difference is 0.</p>
+</li>
+<li>
+<p><strong>Independent t-test</strong><br />
+Compares the means of different groups, for example the mean dimension of parts made on two machines.<br />
+The independent t-test assumes equal variances (spread) in the groups. If the variances cannot be considered equal, use the test that does not assume equal variances (Welch's t-test).</p>
+</li>
+<li>
+<p><strong>Significance level and what a test means</strong><br />
+Before testing, set a significance level (commonly 0.05). It is the risk you accept of concluding there is a difference when the null hypothesis is actually true.  </p>
+</li>
+<li><strong>Null hypothesis (H₀)</strong>: for example, "the two means are equal" or "the variances are equal".  </li>
+<li>
+<p><strong>Alternative hypothesis (H₁)</strong>: the opposite claim, such as "the means actually differ" or "the variances differ".<br />
+The t-test computes a t value and its p-value; if the p-value is below the significance level, the null hypothesis is rejected and the difference is judged statistically significant.</p>
+</li>
+<li>
+<p><strong>Difference in means versus difference in variances</strong><br />
+The t-test mainly evaluates the difference in means, that is, whether the center of the process has moved. Variances (spread) are compared with the F-test, which you can evaluate separately to check the stability of the process.</p>
+</li>
+</ul>
+<h4>About the F-test</h4>
+<p>The <strong>F-test</strong> checks whether two groups differ in variance, that is, whether their spread differs.<br />
+In quality control a stable process needs small variation within the process. For example, large variation within a line suggests that the process needs improvement.</p>
+<ul>
+<li><strong>Null hypothesis (H₀)</strong>: the two variances are equal  </li>
+<li><strong>Alternative hypothesis (H₁)</strong>: the variances differ significantly<br />
+The F-test compares the ratio of the two variances with the F distribution to decide whether the null hypothesis can be rejected. A very large or very small ratio is regarded as a significant difference in spread.</li>
+</ul>
+<p><strong>Choosing a test</strong><br />
+- <strong>Type of data</strong><br />
+Use the paired t-test for paired data (before and after on the same items) and the independent t-test to compare different groups.<br />
+- <strong>Check the variances</strong><br />
+For an independent t-test, first use the F-test to check whether the variances are equal; if they are, use the standard t-test, otherwise Welch's t-test.<br />
+- <strong>Set the significance level</strong><br />
+0.05 (5%) is commonly used. A p-value below it means the observed difference cannot be explained by chance alone.</p>
+<p>Using these test results to decide whether to improve a process and how to set specification controls is very important in quality control.</p>
+<hr />
+<h3>6. Correlation coefficient / coefficient of determination</h3>
+<h4>6.1 Correlation coefficient</h4>
+<pre><code>- Expresses the strength and direction (positive or negative) of the relationship between two numeric variables.  
+- **Range:** -1 to +1  
+    - **Near +1:** as one increases, the other also increases (positive correlation)  
+    - **Near -1:** as one increases, the other decreases (negative correlation)  
+    - **Near 0:** no clear linear relationship
+</code></pre>
+<h4>6.2 Coefficient of determination</h4>
+<pre><code>- In regression, shows how much of the variation in the data is explained by the explanatory variable.  
+- **Usually:** the square of the correlation coefficient (r²)  
+- **Range:** 0 to 1  
+    - **Near 0:** the model explains almost none of the variation  
+    - **Near 1:** the model explains almost all of the variation
+</code></pre>
+<hr />
+<h3>7. Attribute control charts (p, np, u, c)</h3>
+<p>The Attributes tab draws control charts for <strong>counted data</strong>, such as the number of defectives or defects. The data have one row per group (lot, day, etc.) with the number of defectives (defects) and the number inspected (number of units).</p>
+<table>
+<thead>
+<tr>
+<th>Chart</th>
+<th>Plotted value</th>
+<th>Center line</th>
+<th>Control limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p (proportion defective)</td>
+<td>pᵢ = defectives ÷ number inspected nᵢ</td>
+<td>p̄ = Σ defectives ÷ Σ nᵢ</td>
+<td>p̄ ± 3√(p̄(1 − p̄) / nᵢ)</td>
+</tr>
+<tr>
+<td>np (number of defectives)</td>
+<td>defectives</td>
+<td>n·p̄</td>
+<td>n·p̄ ± 3√(n·p̄(1 − p̄))</td>
+</tr>
+<tr>
+<td>u (defects per unit)</td>
+<td>uᵢ = defects ÷ number of units nᵢ</td>
+<td>ū = Σ defects ÷ Σ nᵢ</td>
+<td>ū ± 3√(ū / nᵢ)</td>
+</tr>
+<tr>
+<td>c (number of defects)</td>
+<td>defects</td>
+<td>c̄ = mean number of defects</td>
+<td>c̄ ± 3√c̄</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The number of defectives is taken to follow a <strong>binomial distribution</strong> and the number of defects a <strong>Poisson distribution</strong>; the control limits are 3 times their standard deviation</li>
+<li>On the p and u charts the number inspected (number of units) may differ between groups, and the control limits change from group to group (wider for groups with fewer items inspected). Use the np and c charts when the number inspected (the inspected amount) is constant</li>
+<li>A negative lower control limit is set to 0. In those groups, a drop in defectives (an improvement) cannot show up as a point beyond the limit</li>
+<li>The tests for special causes are the same 8 tests of JIS Z 9020-2 as for variables charts, with the zones based on σ before the limits are cut off. When the average number of defectives (n·p̄, or the average number of defects) is below 5, the distribution is skewed and tests that assume a normal distribution fit poorly, so the tool shows a warning</li>
+</ul>
+<h3>8. Comparing proportions defective (tests for proportions)</h3>
+<p>From the number inspected and number of defectives in each group, the tool tests whether the proportions defective differ. Use it to compare before and after a change, or between suppliers or lines.</p>
+<h4>8.1 Confidence interval for each group</h4>
+<p>Computed with the <strong>Clopper-Pearson method</strong> (exact method). It uses the binomial distribution directly, so the coverage stays at or above the confidence level even with 0 defectives or a small number inspected. For x defectives out of n and confidence level 1 − α, the lower limit is B⁻¹(α/2; x, n − x + 1) and the upper limit is B⁻¹(1 − α/2; x + 1, n − x) (B⁻¹ is the quantile of the beta distribution).</p>
+<h4>8.2 Comparing two groups</h4>
+<ul>
+<li><strong>z-test (normal approximation)</strong>: using the pooled proportion p̄ = (x₁ + x₂) / (n₁ + n₂), z = (p₁ − p₂) / √(p̄(1 − p̄)(1/n₁ + 1/n₂)) is evaluated against the standard normal distribution (two-sided). This is the textbook test for the difference between two proportions defective. z² equals the χ² value of the χ² test for the 2×2 table (without continuity correction)</li>
+<li><strong>Fisher's exact test</strong>: computes the p-value from the hypergeometric distribution with the row and column totals fixed, without approximation (two-sided: sums the probabilities of all tables no more likely than the observed one)</li>
+<li><strong>Test used for the result</strong>: if all expected counts in the 2×2 table are 5 or more, the z-test decides; if any cell is below 5, Fisher's exact test decides. The other is shown for reference</li>
+<li><strong>Confidence interval for the difference</strong>: computed with Newcombe's method (combining the Wilson score intervals of the two groups). It is more accurate than the simple normal approximation (p₁ − p₂ ± z·SE) when the proportion is near 0 or the number inspected is small</li>
+</ul>
+<h4>8.3 Comparing three or more groups</h4>
+<p>A <strong>χ² test</strong> on the 2 × k contingency table (no continuity correction, k − 1 degrees of freedom) checks whether the proportion defective is the same in all groups. A significant result only tells you that some group differs. If you then compare groups two at a time, keep in mind that the more comparisons you make, the easier it is to mistake a chance difference for a real one. Expected counts below 5 make the approximation poor, so the tool shows a warning.</p>
+<h3>9. Detecting and handling outliers in measurement data</h3>
+<p>Outliers in measurement data may reflect a chance error in the process, a measuring instrument problem, or a real change in the process. Handle them with the following points in mind.</p>
+<ul>
+<li><strong>Detecting outliers</strong>:  </li>
+<li>Use visual methods such as the histogram, Q-Q plot, and box plot to find values far from the rest.  </li>
+<li>
+<p>Identify outliers objectively with statistical methods such as Grubbs' test, Dixon's test, Chauvenet's criterion, or the IQR (interquartile range).</p>
+</li>
+<li>
+<p><strong>Handling them</strong>:  </p>
+</li>
+<li>Do not remove them automatically. First check the measurement conditions and the state of the process for those values.  </li>
+<li>Remove or correct a value only when calibration of the instrument, a review of the procedure, or resampling shows it was a measurement error.  </li>
+<li>
+<p>If an outlier shows a problem with the process itself, do not simply remove it; record it as a sign that the process needs improvement and include it in the evaluation.</p>
+</li>
+<li>
+<p><strong>Caution</strong>:<br />
+Removing or correcting outliers has a large effect on capability indices such as Cpk and Ppk, so combine statistical tests with checks on the shop floor and proceed carefully. Where appropriate, consider re-evaluating with robust statistics (median, MAD, etc.).</p>
+</li>
+</ul>
+<hr />
+<h3>10. Practical notes and summary</h3>
+<ul>
+<li>
+<p><strong>Check normality</strong><br />
+Cp/Cpk/Pp/Ppk assume the data are normally distributed, so check normality carefully with the histogram, Q-Q plot, and probability density.</p>
+</li>
+<li>
+<p><strong>Collect enough data</strong><br />
+With few data, the statistics are unstable, so it is important to have enough data. Small samples can lead to wrong decisions.</p>
+</li>
+<li>
+<p><strong>Balance between centering and spread</strong><br />
+Cpk evaluates not only the center (mean) of the process but also its spread (standard deviation). If the mean is off the center of the specification or the spread is large, the need for improvement grows.</p>
+</li>
+<li>
+<p><strong>Evaluate test results as a whole</strong><br />
+Do not rely on a single t-test or F-test result; evaluate it together with the charts and other statistics. Even if a test is significant, whether to change the process should be decided with the situation on the shop floor in mind.</p>
+</li>
+<li>
+<p><strong>Use the control charts together</strong><br />
+Using the X-bar, I, R/MR, and s charts together lets you detect problems early and find what to improve, from both the center and the spread of the process.</p>
+</li>
+<li>
+<p><strong>Compare Cpk and Ppk</strong>:<br />
+When the process is in control in the short term, Cpk and Ppk nearly agree. With process instability or a center shift, Ppk tends to be lower than Cpk and reflects long-term product quality more accurately.</p>
+</li>
+<li>
+<p><strong>Handle outliers carefully</strong>:<br />
+Detecting and handling outliers gives important clues for capability evaluation and process improvement. Combine statistical tests with checks on the shop floor and judge carefully.</p>
+</li>
+</ul>
+<h4>Summary</h4>
+<ul>
+<li>
+<p><strong>Master the basics</strong>:<br />
+Understanding basic statistics such as the mean, standard deviation, kurtosis, and skewness, and using them to grasp the distribution and normality of the data, is the foundation of quality control.</p>
+</li>
+<li>
+<p><strong>See the process in charts</strong>:<br />
+Use the histogram, Q-Q plot, probability density, and control charts to evaluate real process data visually and find the state of the process and potential problems early.</p>
+</li>
+<li>
+<p><strong>Support decisions with tests</strong>:<br />
+Use the t-test and F-test to check whether differences in means or variances between groups are statistically significant.  </p>
+</li>
+<li>Use the paired t-test to compare the same items before and after, and the independent t-test to compare different groups, and always check the assumptions (such as equal variances) first.  </li>
+<li>
+<p>Set a suitable significance level (usually 0.05) and examine the null hypothesis with the p-value to show the case for process improvement in numbers.</p>
+</li>
+<li>
+<p><strong>Judge the whole picture</strong>:<br />
+Rather than judging each test result or chart on its own, interpret the trends, spread, and unusual points in the process data as a whole, and use them to decide on practical improvements and better quality.</p>
+</li>
+</ul>
