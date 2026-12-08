@@ -336,12 +336,12 @@ footer a { color: inherit; }
       <div class="hint" style="margin-top:6px">The subgroup size sets the control chart type (1: I-MR, 2 or more: X̄-R and s) and how the within-subgroup σ for Cp/Cpk is estimated (1: MR̄/d2, 2 or more: R̄/d2). Arrange the data in measurement (production) order.<br>
         If you choose a lot number or date column (a row when variables are in rows), data with the same value form one subgroup. Subgroup sizes may differ; the control limits then vary with each subgroup's size.</div>
       <div class="row" style="margin-top:12px">
-        <label class="field"><span class="lbl">Rate by</span><select id="judgeBasis"><option value="Cpk">Cpk (within)</option><option value="Ppk">Ppk (overall)</option><option value="PpkLow">Lower 95% confidence bound of Ppk</option></select></label>
+        <label class="field"><span class="lbl">Rate by</span><select id="judgeBasis"><option value="Cpk">Cpk (within)</option><option value="Ppk">Ppk (overall)</option><option value="PpkLow">Lower 95 % confidence bound of Ppk</option></select></label>
         <label class="field"><span class="lbl">◎ Excellent</span><input type="number" id="thEx" class="num" value="1.67" step="0.01" min="0" style="width:6em"></label>
         <label class="field"><span class="lbl">○ Good</span><input type="number" id="thGd" class="num" value="1.33" step="0.01" min="0" style="width:6em"></label>
         <label class="field"><span class="lbl">△ Marginal</span><input type="number" id="thWa" class="num" value="1.00" step="0.01" min="0" style="width:6em"></label>
       </div>
-      <div class="hint" style="margin-top:4px">Each rating applies at or above its value. Change the values to match your customer's requirements. With little data, rating by the lower 95% confidence bound of Ppk avoids overestimating capability.</div>
+      <div class="hint" style="margin-top:4px">Each rating applies at or above its value. Change the values to match your customer's requirements. With little data, rating by the lower 95 % confidence bound of Ppk avoids overestimating capability.</div>
       <div class="row" style="margin-top:12px">
         <span class="lbl">Charts</span>
         <label class="chk"><input type="checkbox" data-show="hist" checked>Capability histogram (with normal curves)</label>
@@ -365,10 +365,10 @@ footer a { color: inherit; }
       <div class="row" style="margin-top:10px">
         <label class="field"><span class="lbl">Expected Ppk</span><input type="number" id="pnC" class="num" value="1.67" step="0.01" min="0" style="width:7em"></label>
         <label class="field"><span class="lbl">Value to demonstrate (lower bound)</span><input type="number" id="pnT" class="num" value="1.33" step="0.01" min="0" style="width:7em"></label>
-        <label class="field"><span class="lbl">Confidence interval</span><select id="pnA"><option value="0.10">90% (two-sided)</option><option value="0.05" selected>95% (two-sided)</option><option value="0.01">99% (two-sided)</option></select></label>
+        <label class="field"><span class="lbl">Confidence interval</span><select id="pnA"><option value="0.10">90 % (two-sided)</option><option value="0.05" selected>95 % (two-sided)</option><option value="0.01">99 % (two-sided)</option></select></label>
       </div>
       <div class="plan-out" id="pnOut"></div>
-      <div class="hint">This is the smallest sample size for which the lower confidence bound of Ppk (Bissell's approximation) reaches the value to demonstrate. The closer the expected Ppk is to that value, the more data you need. Use it to plan when rating by the lower 95% confidence bound of Ppk.</div>
+      <div class="hint">This is the smallest sample size for which the lower confidence bound of Ppk (Bissell's approximation) reaches the value to demonstrate. The closer the expected Ppk is to that value, the more data you need. Use it to plan when rating by the lower 95 % confidence bound of Ppk.</div>
     </details>
     <div class="box" id="capResult" hidden>
       <h2>Results</h2>
@@ -686,8 +686,8 @@ Ppk = min(USL - mean, mean - LSL) / (3 × s)
 <ul>
 <li>
 <p><strong>Two-sided specification with Cp = Cpk = 1 (mean at the center of the specification)</strong><br />
-    For a normal distribution, about 99.73% of the data fall within ±3σ of the mean, so the defect rate is 
-    <code>defect rate = 2 × (1 - Φ(3)) ≈ 0.27%</code><br />
+    For a normal distribution, about 99.73 % of the data fall within ±3σ of the mean, so the defect rate is 
+    <code>defect rate = 2 × (1 - Φ(3)) ≈ 0.27 %</code><br />
     Φ(3) is the cumulative probability of the standard normal distribution up to 3 (≈ 0.99865).</p>
 </li>
 <li>
@@ -696,7 +696,7 @@ Ppk = min(USL - mean, mean - LSL) / (3 × s)
 <li><strong>CPU formula (upper limit only)</strong><br />
 <code>CPU = (USL - mean) / (3 × σ)</code>  </li>
 <li>The defect rate is then<br />
-<code>defect rate = 1 - Φ(3) ≈ 0.135%</code>  </li>
+<code>defect rate = 1 - Φ(3) ≈ 0.135 %</code>  </li>
 </ul>
 </li>
 </ul>
@@ -710,14 +710,14 @@ Ppk = min(USL - mean, mean - LSL) / (3 × s)
 </ul>
 <h4>3.5 Rating thresholds</h4>
 <ul>
-<li>In the analysis options you can choose the value used for rating (Cpk, Ppk, or the lower 95% confidence bound of Ppk) and the thresholds for ◎, ○, and △. The defaults are ◎ 1.67, ○ 1.33, and △ 1.00</li>
-<li>With little data, the estimates of Cpk and Ppk vary a lot. Rating by the lower 95% confidence bound of Ppk avoids overestimating capability because of a small sample (with n = 30 and Ppk = 1.33, the lower bound is about 0.97)</li>
+<li>In the analysis options you can choose the value used for rating (Cpk, Ppk, or the lower 95 % confidence bound of Ppk) and the thresholds for ◎, ○, and △. The defaults are ◎ 1.67, ○ 1.33, and △ 1.00</li>
+<li>With little data, the estimates of Cpk and Ppk vary a lot. Rating by the lower 95 % confidence bound of Ppk avoids overestimating capability because of a small sample (with n = 30 and Ppk = 1.33, the lower bound is about 0.97)</li>
 </ul>
 <h4>3.6 Required sample size</h4>
 <ul>
-<li>The estimate of Ppk varies more with less data. The tool works backward to show how many values are needed for the lower 95% confidence bound of Ppk (Bissell's approximation) to reach the threshold</li>
+<li>The estimate of Ppk varies more with less data. The tool works backward to show how many values are needed for the lower 95 % confidence bound of Ppk (Bissell's approximation) to reach the threshold</li>
 <li>In the results, assuming the current Ppk continues, the tool shows the number needed for the "○ Good" threshold (1.33 by default). If the current Ppk is at or below the threshold, more data will not bring the lower bound up to it</li>
-<li>Before you start measuring, use "Required sample size" to plan from the expected Ppk and the value to demonstrate. To demonstrate 1.33 with a 95% confidence interval, you need about 51 values if the expected Ppk is 1.67, 20 if it is 2.00, and 166 if it is 1.50</li>
+<li>Before you start measuring, use "Required sample size" to plan from the expected Ppk and the value to demonstrate. To demonstrate 1.33 with a 95 % confidence interval, you need about 51 values if the expected Ppk is 1.67, 20 if it is 2.00, and 166 if it is 1.50</li>
 <li>Cp and Cpk use σ (within) (R̄ / d2), whose degrees of freedom are handled differently, so this calculation is for Ppk</li>
 </ul>
 <hr />
@@ -834,7 +834,7 @@ Use the paired t-test for paired data (before and after on the same items) and t
 - <strong>Check the variances</strong><br />
 For an independent t-test, first use the F-test to check whether the variances are equal; if they are, use the standard t-test, otherwise Welch's t-test.<br />
 - <strong>Set the significance level</strong><br />
-0.05 (5%) is commonly used. A p-value below it means the observed difference cannot be explained by chance alone.</p>
+0.05 (5 %) is commonly used. A p-value below it means the observed difference cannot be explained by chance alone.</p>
 <p>Using these test results to decide whether to improve a process and how to set specification controls is very important in quality control.</p>
 <hr />
 <h3>6. Correlation coefficient / coefficient of determination</h3>

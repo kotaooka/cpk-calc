@@ -48,16 +48,16 @@ It also runs <b>F-tests, t-tests and correlation</b> on two samples.</p>
 
 | Output | Contents |
 |---|---|
-| Capability indices | Cp, Cpk (within-subgroup variation), Pp, Ppk (overall variation), CPU, CPL, 95% confidence intervals of Pp and Ppk |
+| Capability indices | Cp, Cpk (within-subgroup variation), Pp, Ppk (overall variation), CPU, CPL, 95 % confidence intervals of Pp and Ppk |
 | Nonconforming | Expected nonconforming in ppm and % (within and overall, upper and lower), and the observed count out of spec |
 | Statistics | n, max, min, mean, σ (within), σ (overall), skewness, kurtosis, Shapiro-Wilk p-value |
 | Charts | Capability histogram (with within and overall normal curves and specification limits), Q-Q plot, probability density, X̄-R and s control charts, I-MR control chart |
-| Required sample size | The sample size needed to bring the lower 95% confidence bound of Ppk up to the "○ Good" threshold if Ppk stays as it is. It can also plan before you start measuring |
+| Required sample size | The sample size needed to bring the lower 95 % confidence bound of Ppk up to the "○ Good" threshold if Ppk stays as it is. It can also plan before you start measuring |
 | Control chart tests | The 8 tests for special causes in JIS Z 9020-2 (ISO 7870-2), showing the points and ranges that triggered them |
 | Save | Results as an Excel file (capability, log and settings sheets), print or PDF (one page per characteristic), charts as PNG, settings as JSON |
 
 - **Subgroups** can be consecutive groups of n, or **split by the values in a lot number or date column**. Subgroup sizes may differ; the control limits then vary with each subgroup's size
-- **Rating** can use Cpk, Ppk or the lower 95% confidence bound of Ppk, and the thresholds (default ◎ 1.67 / ○ 1.33 / △ 1.00) can be changed
+- **Rating** can use Cpk, Ppk or the lower 95 % confidence bound of Ppk, and the thresholds (default ◎ 1.67 / ○ 1.33 / △ 1.00) can be changed
 
 ### Two-sample tests and correlation
 
@@ -118,7 +118,7 @@ The checks above compare with values computed separately. The tool is also check
 | c chart | Worked example in [e-Handbook 6.3.3.1](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc331.htm) (defects on 25 wafers) | Matches c̄ 16, UCL 28, LCL 4 |
 
 - About 15 matching digits is the limit of double-precision arithmetic. The 8 to 9 digits for the standard deviation (NumAcc3 and 4) are the ceiling set by rounding when values such as 10000000.2 are read in, and the tool matches up to that ceiling. This many digits never matters for real measurements
-- **The D4 difference**: the tool uses the AIAG SPC manual values, 2.574 for n = 3 and 2.114 for n = 5. The NIST table has 2.575 and 2.115. The exact values (1 + 3d3/d2) are 2.574591… and 2.114499…, so rounded to 4 digits, NIST's 2.575 is correct for n = 3 and AIAG's 2.114 for n = 5. Each table is off in the fourth digit in one place. Either value changes the upper control limit of the R chart by only 0.04 to 0.05%, so the tool keeps the AIAG values
+- **The D4 difference**: the tool uses the AIAG SPC manual values, 2.574 for n = 3 and 2.114 for n = 5. The NIST table has 2.575 and 2.115. The exact values (1 + 3d3/d2) are 2.574591… and 2.114499…, so rounded to 4 digits, NIST's 2.575 is correct for n = 3 and AIAG's 2.114 for n = 5. Each table is off in the fourth digit in one place. Either value changes the upper control limit of the R chart by only 0.04 to 0.05 %, so the tool keeps the AIAG values
 - The e-Handbook 6.1.6 example gives only the mean and standard deviation, so the check enters two points with mean 16 and standard deviation 2 and uses the overall indices (Pp and Ppk)
 
 ## For developers
