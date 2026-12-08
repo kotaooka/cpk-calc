@@ -136,6 +136,84 @@ for (const r of R.propchi2) {
   check(`${tag} χ²`, t.chi2, r.chi2, 1e-12); check(`${tag} 自由度`, t.df, r.df); check(`${tag} p`, t.p, r.p, 1e-11);
 }
 
+// 英語版（tools/make-en.js・i18n/en.json・js/i18n.js）
+{
+  const fs = require('fs'), path = require('path'), assert = require('assert');
+  const en = (name, fn) => { n++; try { fn(); } catch (e) { fails.push(`英語版：${name}: ${e.message.slice(0, 600)}`); } };
+  const EN = require('../tools/make-en.js');
+  const { scan } = require('../tools/i18n-scan.js');
+  const DICT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'i18n', 'en.json'), 'utf8'));
+  const onDisk = f => { try { return fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n'); } catch (e) { return null; } };
+  // data-v は画面の状態と設定ファイルの値（日英で共通）で、表示しない
+  const visible = html => html.replace(/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>|<script(?! type="application\/ld\+json")[\s\S]*?<\/script>| data-v="[^"]*"/g, '');
+  let built = null;
+  en('make-en.js で作れる', () => { built = EN.build(); });
+  if (built) {
+    en('index.html の文に全部訳がある', () => assert.deepStrictEqual(built.missing, []));
+    en('en/index.html が作り直されている', () => assert.ok(onDisk('en/index.html') === built.html, 'node tools/make-en.js を実行してください'));
+    en('js/i18n-en.js が作り直されている', () => assert.ok(onDisk('js/i18n-en.js') === built.js, 'node tools/make-en.js を実行してください'));
+    en('en/index.html に日本語が残っていない（言語のリンクを除く）', () => {
+      const left = visible(built.html).replace('>日本語</a>', '></a>').split('\n').filter(l => EN.JA.test(l));
+      assert.deepStrictEqual(left, []);
+    });
+    en('英語版の解説は日本語版と見出し・表・コードの数が同じ', () => {
+      const part = h => (h.match(/<!--EXPLAIN-START-->([\s\S]*?)<!--EXPLAIN-END-->/) || [, ''])[1];
+      const count = h => ['<h2', '<h3', '<h4', '<table', '<tr', '<pre', '<li'].map(t => `${t} ${part(h).split(t).length - 1}`).join(', ');
+      assert.strictEqual(count(built.html), count(onDisk('index.html')));
+    });
+    en('head：hreflang・og:locale・JSON-LD', () => {
+      const ja = onDisk('index.html'), e = built.html;
+      for (const s of ['hreflang="ja" href="https://kotaooka.github.io/cpk-calc/"', 'hreflang="en" href="https://kotaooka.github.io/cpk-calc/en/"', 'hreflang="x-default" href="https://kotaooka.github.io/cpk-calc/"', '"@type": "WebApplication"'])
+        assert.ok(ja.includes(s) && (e.includes(s) || e.includes(s.replace(/": "/g, '":"'))), s);
+      assert.ok(e.includes('<link rel="canonical" href="https://kotaooka.github.io/cpk-calc/en/">'));
+      assert.ok(e.includes('<meta property="og:locale" content="en_US">') && e.includes('<meta property="og:locale:alternate" content="ja_JP">'));
+      assert.ok(e.includes('content="https://kotaooka.github.io/cpk-calc/og-en.png"'));
+      const t = e.match(/<title>(.*?)<\/title>/)[1], og = e.match(/<meta property="og:title" content="(.*?)">/)[1];
+      assert.strictEqual(t, og);
+      const ld = JSON.parse(e.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+      assert.deepStrictEqual([ld.url, ld.inLanguage, ld.name], ['https://kotaooka.github.io/cpk-calc/en/', 'en', 'Process Capability Analysis']);
+    });
+  }
+  const lits = scan();
+  en('JS のテンプレート文字列に日本語を直接書かない', () => assert.deepStrictEqual(lits.templates.map(t => `${t.file}: ${t.text.slice(0, 80)}`), []));
+  en('JS の日本語の文に全部訳がある', () => {
+    const miss = [...new Set(lits.strings.filter(s => EN.JA.test(s.text) && !(s.text in DICT)).map(s => s.text))];
+    assert.deepStrictEqual(miss, []);
+  });
+  en('使っていない訳が無い', () => {
+    const used = new Set([...(built ? built.used : []), ...lits.strings.map(s => s.text)]);
+    assert.deepStrictEqual(Object.keys(DICT).filter(k => !used.has(k)), []);
+  });
+  en('訳に日本語が混ざらず、{0} などの差し込みが原文と同じ', () => {
+    for (const [k, v] of Object.entries(DICT)) {
+      assert.ok(!EN.JA.test(v), `日本語が残る：${v}`);
+      const ph = s => [...new Set(s.match(/\{\d+\}/g) || [])].sort().join();
+      assert.strictEqual(ph(v), ph(k), `差し込みが違う：${k}`);
+    }
+  });
+  en('読み込むファイルの見出し（USL・LSL など）は訳さない', () => {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
+    for (const w of ["'上限'", "'規格上限'", "'LSL'", "'下限規格値'"]) assert.ok(src.includes(w), w);
+    for (const w of ['上限', '規格上限', '下限', '規格下限', 'USL', 'LSL']) assert.ok(!(w in DICT), w);
+  });
+  en('t() が訳と差し込みを返す', () => {
+    global.I18N_EN = DICT;
+    global.document = { documentElement: { lang: 'en' } };
+    const load = () => { delete require.cache[require.resolve('../js/i18n.js')]; require('../js/i18n.js'); };
+    load();
+    assert.strictEqual(global.I18N.t('規格外れが{0}個あります（{1}）', 3, '1.2 ppm'), '3 values are out of specification (1.2 ppm)');
+    assert.strictEqual(global.I18N.t('Cpk'), 'Cpk');
+    global.document.documentElement.lang = 'ja';
+    load();
+    assert.strictEqual(global.I18N.t('規格外れが{0}個あります（{1}）', 3, '1.2 ppm'), '規格外れが3個あります（1.2 ppm）');
+    delete global.document; delete global.I18N; delete global.I18N_EN;
+  });
+  en('Node で読むと stats.js の注意は日本語のまま', () => {
+    const c = S.capability(Array.from({ length: 20 }, (_, i) => (i * 7) % 5), 10, -1, 5);
+    assert.ok(c.notes.some(s => s.startsWith('サブグループ数が')), c.notes.join(' / '));
+  });
+}
+
 (async () => {
   try { await require('./test-xlsx.js')(check, fails, () => n++); }
   catch (e) { fails.push('Excel 入出力のテストで例外: ' + (e.stack || e)); }

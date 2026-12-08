@@ -6,6 +6,11 @@
 
 ```
 index.html             画面（スタイルを含む）。解説は docs/explanation.md から埋め込む
+en/index.html          英語版の画面。tools/make-en.js が index.html と i18n/ から作る（手で直さない）
+i18n/en.json           英語の訳（日本語の文 → 英語の文の辞書）
+i18n/explanation.en.html 英語の解説。tools/build.py が docs/explanation.en.md から作る（手で直さない）
+js/i18n.js             画面の文を <html lang> に合わせて訳す I18N.t()。{0} などに値を差し込む
+js/i18n-en.js          英語の辞書（window.I18N_EN）。tools/make-en.js が作る（手で直さない）
 js/stats.js            統計計算（分布関数、Shapiro-Wilk、検定、工程能力指数、管理図、計数値の管理図、不良率の比較）。Node でも読み込み可
 js/xlsx.js             .xlsx の読み書きと CSV の読み込み（外部ライブラリなし）
 js/spec.js             図面の寸法・公差の書き方（10 +0.1/-0.05 など）から規格上限値・下限値を求める
@@ -15,11 +20,16 @@ js/app.js              画面処理
 sw.js                  オフライン用のキャッシュ処理（Service Worker）
 manifest.webmanifest   アプリとして追加するための設定
 icons/                 アプリアイコン
-og.png                 SNS 共有用の画像（tools/make_og.py で作る）
+og.png / og-en.png     SNS 共有用の画像（tools/make_og.py で作る。英語は --en）
+README.en.md           英語の README
 samples/sample.xlsx    「サンプルデータで試す」のデータ
 docs/explanation.md    「解説」タブの原稿
+docs/explanation.en.md 英語の「解説」タブの原稿（見出し・表・箇条書きの数は日本語と同じにする）
 docs/screenshots/      README 用のスクリーンショット（tools/screenshots.py で撮る）
-tools/build.py         解説を index.html に埋め込む
+tools/build.py         解説を index.html に埋め込み、英語の解説を i18n/explanation.en.html に書き出す
+tools/make-en.js       英語版（en/index.html・js/i18n-en.js）を作る
+tools/i18n-scan.js     js/ の中の訳す文（tr('…')）を集める（テストが使う）
+tools/check-en.js      英語版の画面の確認（Playwright）
 tests/                 テスト（下記）
 .github/workflows/     push 時の自動テスト
 docs/development.md    この文書
@@ -29,6 +39,17 @@ docs/development.md    この文書
 
 - 解説を直すときは `docs/explanation.md` を編集し、`python tools/build.py`（Python 3.11 以上で `pip install markdown`）で index.html に埋め込んでください。埋め込み忘れは CI で検出します
 - GitHub Pages は main ブランチのルートを公開しています
+
+## 英語版
+
+- 英語版は `en/` に置く。ブラウザの言語で自動では切り替えない。画面の右上の `English` / `日本語` で行き来する
+- 画面の文を変えたら、`i18n/en.json` に訳を足して `node tools/make-en.js` を実行する。訳が無い文があると、一覧を出して終了コード 1 で止まる
+- `js/` の画面の文は `tr('日本語の文')` で囲む（`app.js` は変数名 `t` を多く使うので訳す関数を `tr` と呼ぶ）。値は `tr('{0}個', n)` のように `{0}` で差し込む（テンプレート文字列に日本語を直接書かない）。`stats.js` など Node でも読むファイルは、I18N が無いときは日本語のまま返す
+- 利用者のファイルの見出しを読み取る文字列（`SPEC_USL`・`SPEC_LSL`、`spec.js` の正規表現など）と、設定の JSON・localStorage に保存する値（`列方向`・`サンプル標準偏差` など）は訳さない。行に `// i18n-ignore` を付けるとテストの対象から外れる
+- 解説は `docs/explanation.en.md` を直して `python tools/build.py` を実行する
+- 英語は数値と単位の間を空け、生成のときに改行しない空白（U+00A0）に置き換える
+- `node tests/test.js` が、訳の漏れ・使っていない訳・生成したファイルの食い違い・英語版に残った日本語・`{0}` の不一致・解説の見出しや表の数を確かめる
+- 画面の動作は `node tools/check-en.js`（Playwright）で確かめる。日本語版と英語版に同じ入力を入れて数値が一致すること（工程能力・検定・計数値の管理図・不良率の比較・必要データ数）、操作のあとや Excel の書き出しで英語版に日本語が残らないこと、言語のリンク
 
 ## テスト
 
@@ -62,7 +83,7 @@ python tests/make_xlsx_fixtures.py    # Excel 入出力テスト用のファイ�
 
 ### `tools/screenshots.py`
 
-- README 用のスクリーンショットを撮り直す（docs/screenshots/ に保存）
+- README 用のスクリーンショットを撮り直す（docs/screenshots/ に保存。英語版の en-*.png も撮る）
 - Python 3.11 以上。スクリプトが一時的な HTTP サーバーを自分で立ててページを開くので、別のウィンドウで `http.server` を起動しなくてよい
 
 ```
@@ -76,7 +97,7 @@ python tools/screenshots.py FONT_DIR
 
 ### `tools/make_og.py`
 
-- SNS 共有用の画像 og.png（1200×630）を作る。ツール名・説明・札を変えたら作り直す
+- SNS 共有用の画像 og.png（1200×630）を作る。英語版の og-en.png は `python tools/make_og.py --en`。ツール名・説明・札を変えたら作り直す
 - Python 3.11 以上と Pillow（`pip install pillow`）。字体は BIZ UDPゴシック（Google Fonts の `BIZUDPGothic-Regular.ttf`・`BIZUDPGothic-Bold.ttf`）
 
 ```

@@ -11,7 +11,8 @@
 <a href="https://kotaooka.github.io/cpk-calc/"><b>Web 版を開く</b></a> ·
 <a href="https://kotaooka.github.io/qc-workbench/"><b>QC Workbench</b></a> ·
 <a href="#できること"><b>できること</b></a> ·
-<a href="#計算の検証"><b>計算の検証</b></a>
+<a href="#計算の検証"><b>計算の検証</b></a> ·
+<a href="README.en.md" lang="en"><b>English</b></a>
 </p>
 
 <p>

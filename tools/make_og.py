@@ -7,6 +7,13 @@ NAME = ["工程能力解析"]
 SUBTITLE = ["Excel・CSVの測定データから", "工程能力指数と管理図を計算"]
 CHIPS = [["Cp / Cpk / Pp / Ppk", "管理図"], ["F検定 / t検定 / 相関", "必要データ数"]]
 FIG_W = 380
+EN = "--en" in sys.argv
+if EN:
+    sys.argv.remove("--en")
+    OUT = "og-en.png"
+    NAME = ["Process", "Capability", "Analysis"]
+    SUBTITLE = ["Capability indices and control charts", "from Excel or CSV measurements"]
+    CHIPS = [["Cp / Cpk / Pp / Ppk", "Control charts"], ["F-test / t-test / Correlation", "Sample size"]]
 
 
 def figure(d, font):
