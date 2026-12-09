@@ -1,4 +1,4 @@
-const VERSION = 'v1.4.1';
+const VERSION = 'v1.4.2';
 const APP_CACHE = `cpk-calc-${VERSION}`;
 const FONT_CACHE = 'cpk-calc-fonts';
 
@@ -17,6 +17,7 @@ const ASSETS = [
   './js/charts.js',
   './samples/sample.xlsx',
   './manifest.webmanifest',
+  './en/manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

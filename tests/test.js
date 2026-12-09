@@ -152,6 +152,13 @@ for (const r of R.propchi2) {
     en('index.html の文に全部訳がある', () => assert.deepStrictEqual(built.missing, []));
     en('en/index.html が作り直されている', () => assert.ok(onDisk('en/index.html') === built.html, 'node tools/make-en.js を実行してください'));
     en('js/i18n-en.js が作り直されている', () => assert.ok(onDisk('js/i18n-en.js') === built.js, 'node tools/make-en.js を実行してください'));
+    en('en/manifest.webmanifest が作り直されていて、英語で英語版を開く', () => {
+      assert.ok(onDisk('en/manifest.webmanifest') === built.manifest, 'node tools/make-en.js を実行してください');
+      const m = JSON.parse(built.manifest);
+      assert.strictEqual(m.lang, 'en');
+      assert.ok(!EN.JA.test(m.name + m.short_name + m.description));
+      assert.ok(built.html.includes('<link rel="manifest" href="manifest.webmanifest">'));
+    });
     en('en/index.html に日本語が残っていない（言語のリンクを除く）', () => {
       const left = visible(built.html).replace('>日本語</a>', '></a>').split('\n').filter(l => EN.JA.test(l));
       assert.deepStrictEqual(left, []);

@@ -15,6 +15,7 @@ window.I18N_EN = {
   "Cpk（群内変動）": "Cpk (within)",
   "Cp・Cpk・Pp・Ppk ／ 管理図 ／ F検定・t検定・相関 ／ 計数値の管理図・不良率の比較": "Cp, Cpk, Pp, Ppk / Control charts / F-test, t-test, correlation / Attribute charts, proportion tests",
   "Enterで下へ、Tabで右へ移動します。最後の行でEnterを押すと行が増えます。Excelでコピーした範囲もそのまま貼り付けられます（1行目が文字なら項目名になります）。": "Enter moves down and Tab moves right. Pressing Enter on the last row adds a row. You can paste a range copied in Excel as is (if the first row is text, it becomes the column names).",
+  "Excel の測定データから Cp・Cpk・Pp・Ppk、管理図、ヒストグラム、F検定・t検定・相関をブラウザだけで計算する": "Calculates Cp, Cpk, Pp, Ppk, control charts, histograms, F-tests, t-tests, and correlation from Excel measurement data, entirely in your browser",
   "Excelで「群の名前・検査数・不良数」の範囲をコピーし、表の左上の欄に貼り付けることもできます。": "You can also copy a range of group name, number inspected, and number of defectives in Excel and paste it into the top-left cell of the table.",
   "Excelでコピーした範囲を、このページでCtrl+V（⌘+V）で貼り付け": "You can also paste a range copied in Excel",
   "Excelで保存": "Save as Excel",

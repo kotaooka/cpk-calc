@@ -1,4 +1,5 @@
 {
+  "Excel の測定データから Cp・Cpk・Pp・Ppk、管理図、ヒストグラム、F検定・t検定・相関をブラウザだけで計算する": "Calculates Cp, Cpk, Pp, Ppk, control charts, histograms, F-tests, t-tests, and correlation from Excel measurement data, entirely in your browser",
   "Excelの測定データからCp・Cpk・Pp・Ppk、管理図、ヒストグラム、F検定・t検定・相関をブラウザだけで計算する": "Calculates Cp, Cpk, Pp, Ppk, control charts, histograms, F-tests, t-tests, and correlation from Excel measurement data, entirely in your browser",
   "工程能力指数（Cp・Cpk）計算ツール｜Pp・Ppk・管理図": "Process Capability (Cp, Cpk) Calculator | Ppk, Control Charts, Histogram",
   "工程能力解析：Cp・Cpk・Pp・Ppk、管理図、F検定・t検定・相関、必要データ数": "Process Capability Analysis: Cp, Cpk, Pp, Ppk, control charts, F-test, t-test, correlation, required sample size",
