@@ -32,6 +32,6 @@ python tests/make_reference.py && node tests/test.js
 ## 公開ファイルを更新したとき
 - 公開しているファイル（ページ・JS・アイコン・`samples/`・文言）を変えたら `sw.js` の `VERSION` を上げる。上げないと PWA で古い版が残る。
 - 公開に新しいファイルを加えたら `sw.js` の `ASSETS` にも足す。
-- 画面の文を変えたら `i18n/en.json` に訳を足し、`node tools/make-en.js` で英語版を作り直す（`en/index.html` と `js/i18n-en.js` は手で直さない）。解説を直したら `docs/explanation.en.md` も直す。手順は docs/development.md の「英語版」。
+- 画面の文を変えたら `i18n/en.json` に訳を足し、`node tools/make-en.js` で英語版を作り直す（`en/index.html`・`en/manifest.webmanifest`・`js/i18n-en.js` は手で直さない）。解説を直したら `docs/explanation.en.md` も直す。手順は docs/development.md の「英語版」。
 - 利用者のファイルの見出し（`USL`・`上限` など）や列名を読み取る文字列は訳さない（`// i18n-ignore` を付ける）。英語版でも日本語版と同じファイルを同じように読む。
 - 見た目を変えたら `docs/screenshots/` を `tools/screenshots.py` で、ツール名・説明・札を変えたら og 画像を `tools/make_og.py`（英語は `--en`）で作り直す（手順は docs/development.md の「ツールの使い方」と、qc-workbench-new-tool の `references/images.md`）。
