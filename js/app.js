@@ -432,7 +432,7 @@
           return groupKeys && cc.groupIndex ? tr('「{0}」', groupKeys[cc.groupIndex[idx]]) : `${no}`;
         };
         for (const ch of ['main', 'range', 's']) for (const h of hits[ch])
-          log.push(['warn', `${t}: ${tr('{0}ルール{1}（{2}）: 点{3}', name[ch], h.rule, tr(h.text), h.to > h.from ? tr('{0}〜{1}', ptName(ch, h.from), ptName(ch, h.to)) : ptName(ch, h.from))}`]);
+          log.push(['warn', `${t}: ${tr('{0}ルール{1}（{2}）: 点{3}', name[ch], h.rule, tr(h.text), h.to > h.from ? tr('{0}〜{1}', ptName(ch, h.from), ptName(ch, h.to)) : ptName(ch, h.from))}`, { ruleOf: t }]);
       }
       if (cc && cc.k != null && groups && cc.k < groups.length) log.push(['info', `${t}: ${tr('サイズが2〜10でないサブグループ{0}組は管理図に描いていません', groups.length - cc.k)}`]);
       const reqN = cap.Ppk != null ? S.requiredN(cap.Ppk, J.gd, 0.05) : null;
@@ -483,7 +483,7 @@
         [tr('規格外れ（実測）'), `${tr('{0}個', c.observed.total)}<br><small>${esc(tr('上{0} ／ 下{1}', c.observed.upper ?? '―', c.observed.lower ?? '―'))}<br>${ppmPct(c.observed.ppm)}</small>`],
         [tr('サブグループ'), gb ? `${tr('{0}組', c.subgroups)}<br><small>${esc(tr('「{0}」で分ける', gb))}</small>` : m === 1 ? tr('個別値') : `${tr('{0}組', c.subgroups)}<br><small>${tr('{0}個ずつ', m)}</small>`],
       ];
-      const hitList = st.capResult.rules ? log.filter(([k, s]) => k === 'warn' && s.startsWith(`${r.t}: `) && /管理図 ルール/.test(s)).map(([, s]) => s.slice(r.t.length + 2)) : [];
+      const hitList = st.capResult.rules ? log.filter(([, , m]) => m && m.ruleOf === r.t).map(([, s]) => s.slice(r.t.length + 2)) : [];
       sec.innerHTML = `<h3>${esc(r.t)}</h3><dl class="kv">${kv.map(([k, v]) => `<div><dt>${k}</dt><dd class="num">${v}</dd></div>`).join('')}</dl>` +
         (hitList.length ? `<ul class="rulehits">${hitList.map(s => `<li>! ${esc(s)}</li>`).join('')}</ul>` : '') + '<div class="charts"></div>';
       det.appendChild(sec);

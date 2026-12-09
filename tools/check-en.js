@@ -25,12 +25,13 @@ function serve() {
 // 測定値（列の名前は英数字だけ。利用者のデータは訳さないので、日本語が残る確認から外すため）
 const lots = Array.from({ length: 30 }, (_, i) => `L${String(1 + Math.floor(i / 5)).padStart(2, '0')}`);
 const xs = Array.from({ length: 30 }, (_, i) => (10 + ((i * 7) % 9 - 4) * 0.006 + (i > 20 ? 0.01 : 0)).toFixed(3));
+const spike = Array.from({ length: 30 }, (_, i) => (i === 15 ? 13 : 10 + ((i * 3) % 5 - 2) * 0.1).toFixed(1));
 const ys = Array.from({ length: 30 }, (_, i) => (50 + ((i * 5) % 7 - 3) * 0.02).toFixed(2));
 const ns = [200, 150, 250, 200, 180, 220, 200, 160, 240, 200, 190, 210, 200, 170, 230, 200, 150, 200, 250, 210];
 const ds = [5, 4, 9, 6, 4, 7, 5, 3, 8, 6, 5, 6, 7, 4, 7, 5, 13, 6, 8, 5];
 const MODEL = {
-  cols: [{ name: 'Lot', type: 'text' }, { name: 'OD', type: 'num' }, { name: 'LEN', type: 'num' }, { name: 'N', type: 'num' }, { name: 'NG', type: 'num' }, { name: 'SHORT', type: 'num' }],
-  rows: xs.map((x, i) => [lots[i], x, ys[i], i < 20 ? String(ns[i]) : '', i < 20 ? String(ds[i]) : '', i < 3 ? String(i + 1) : '']),
+  cols: [{ name: 'Lot', type: 'text' }, { name: 'OD', type: 'num' }, { name: 'LEN', type: 'num' }, { name: 'N', type: 'num' }, { name: 'NG', type: 'num' }, { name: 'SHORT', type: 'num' }, { name: 'SPIKE', type: 'num' }],
+  rows: xs.map((x, i) => [lots[i], x, ys[i], i < 20 ? String(ns[i]) : '', i < 20 ? String(ds[i]) : '', i < 3 ? String(i + 1) : '', spike[i]]),
 };
 
 // 工程能力解析の条件。sub はサブグループサイズ、gb はサブグループの分け方、std・basis は解析オプション
@@ -39,6 +40,7 @@ const CAP = [
   { sub: '5', gb: 'Lot', std: '母集団標準偏差', basis: 'PpkLow', specs: { OD: { draw: '9.9~10.1' }, LEN: { draw: 'MAX 50.1' } } },
   { sub: '1', gb: '', std: 'サンプル標準偏差', basis: 'Ppk', specs: { OD: { draw: '≧9.99' }, LEN: { usl: '50.03', lsl: '49.97' } } },
   { sub: '3', gb: '', std: 'サンプル標準偏差', basis: 'Cpk', specs: { OD: { draw: 'abc' }, LEN: { usl: '49', lsl: '51' }, SHORT: { usl: '5', lsl: '0' } } },
+  { sub: '1', gb: '', std: 'サンプル標準偏差', basis: 'Cpk', specs: { SPIKE: { usl: '15', lsl: '5' }, OD: { draw: '10 +0.05/-0.03' } } },
 ];
 const TESTS = [
   { a: 'OD', b: 'LEN', kind: 'welch', overlay: true, corr: true },
@@ -64,6 +66,8 @@ async function capState(page) {
     kv: [...document.querySelectorAll('#capDetail dd')].map(d => d.innerText),
     log: document.querySelectorAll('#capLog li').length,
     charts: document.querySelectorAll('#capDetail svg').length,
+    ruleLog: [...document.querySelectorAll('#capLog li.warn')].filter(li => /(管理図ルール|chart test )\d/.test(li.textContent)).length,
+    ruleHits: document.querySelectorAll('#capDetail .rulehits li').length,
   }));
 }
 
@@ -112,6 +116,7 @@ async function leftovers(page) {
   const both = async fn => { await fn(ja); await fn(en); };
 
   // 工程能力解析
+  let ruleCases = 0;
   for (const [i, c] of CAP.entries()) {
     await both(async p => {
       await p.evaluate(() => { document.querySelectorAll('#targetChips input').forEach(x => { x.checked = false; }); document.querySelector('#selNone').click(); });
@@ -128,10 +133,13 @@ async function leftovers(page) {
       await p.waitForTimeout(150);
     });
     const a = await capState(ja), b = await capState(en);
+    for (const [lang, x] of [['ja', a], ['en', b]]) if (x.ruleHits !== x.ruleLog) problems.push(`工程能力 ${i}（${lang}）: 対象の欄の管理図ルールの一覧 ${x.ruleHits} 件が、記録の ${x.ruleLog} 件と合わない`);
+    ruleCases += a.ruleLog > 0 ? 1 : 0;
     same(`工程能力 ${i}`, { s: a.summary.map(nums), kv: a.kv.map(nums), log: a.log, charts: a.charts }, { s: b.summary.map(nums), kv: b.kv.map(nums), log: b.log, charts: b.charts });
     compared++;
     await left(en, `工程能力 ${i}`);
   }
+  if (!ruleCases) problems.push('管理図ルールに当てはまる条件が無く、対象の欄の一覧を確かめられない');
   // 結果の Excel・設定の JSON を書き出して、見出しに日本語が残らないか
   for (const id of ['#dlCap', '#exportSettings', '#gSave']) {
     const [dl] = await Promise.all([en.waitForEvent('download'), en.click(id)]);
