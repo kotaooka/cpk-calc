@@ -153,15 +153,15 @@ Ppk = min(USL - mean, mean - LSL) / (3 × s)
 
 ### 3.3 Defect rate formulas
 - **Two-sided specification with Cp = Cpk = 1 (mean at the center of the specification)**  
-  For a normal distribution, about 99.73% of the data fall within ±3σ of the mean, so the defect rate is 
-  `defect rate = 2 × (1 - Φ(3)) ≈ 0.27%`  
+  For a normal distribution, about 99.73 % of the data fall within ±3σ of the mean, so the defect rate is 
+  `defect rate = 2 × (1 - Φ(3)) ≈ 0.27 %`  
   Φ(3) is the cumulative probability of the standard normal distribution up to 3 (≈ 0.99865).
 
 - **One-sided specification with CPU (CPL) = 1**
   - **CPU formula (upper limit only)**  
   `CPU = (USL - mean) / (3 × σ)`  
   - The defect rate is then  
-  `defect rate = 1 - Φ(3) ≈ 0.135%`  
+  `defect rate = 1 - Φ(3) ≈ 0.135 %`  
 
 ### 3.4 Expected nonconforming (ppm) and observed out-of-spec values
 - **Expected nonconforming**: assuming the data follow a normal distribution, the share outside the specification is computed from the mean and σ in parts per million (ppm), with the percentage alongside (1 % = 10,000 ppm; % to 3 significant digits).  
@@ -171,14 +171,14 @@ Ppk = min(USL - mean, mean - LSL) / (3 × s)
 - For non-normal data, the expected nonconforming rate can be far off. Check the Shapiro-Wilk p-value and the Q-Q plot
 
 ### 3.5 Rating thresholds
-- In the analysis options you can choose the value used for rating (Cpk, Ppk, or the lower 95% confidence bound of Ppk) and the thresholds for ◎, ○, and △. The defaults are ◎ 1.67, ○ 1.33, and △ 1.00
-- With little data, the estimates of Cpk and Ppk vary a lot. Rating by the lower 95% confidence bound of Ppk avoids overestimating capability because of a small sample (with n = 30 and Ppk = 1.33, the lower bound is about 0.97)
+- In the analysis options you can choose the value used for rating (Cpk, Ppk, or the lower 95 % confidence bound of Ppk) and the thresholds for ◎, ○, and △. The defaults are ◎ 1.67, ○ 1.33, and △ 1.00
+- With little data, the estimates of Cpk and Ppk vary a lot. Rating by the lower 95 % confidence bound of Ppk avoids overestimating capability because of a small sample (with n = 30 and Ppk = 1.33, the lower bound is about 0.97)
 
 
 ### 3.6 Required sample size
-- The estimate of Ppk varies more with less data. The tool works backward to show how many values are needed for the lower 95% confidence bound of Ppk (Bissell's approximation) to reach the threshold
+- The estimate of Ppk varies more with less data. The tool works backward to show how many values are needed for the lower 95 % confidence bound of Ppk (Bissell's approximation) to reach the threshold
 - In the results, assuming the current Ppk continues, the tool shows the number needed for the "○ Good" threshold (1.33 by default). If the current Ppk is at or below the threshold, more data will not bring the lower bound up to it
-- Before you start measuring, use "Required sample size" to plan from the expected Ppk and the value to demonstrate. To demonstrate 1.33 with a 95% confidence interval, you need about 51 values if the expected Ppk is 1.67, 20 if it is 2.00, and 166 if it is 1.50
+- Before you start measuring, use "Required sample size" to plan from the expected Ppk and the value to demonstrate. To demonstrate 1.33 with a 95 % confidence interval, you need about 51 values if the expected Ppk is 1.67, 20 if it is 2.00, and 166 if it is 1.50
 - Cp and Cpk use σ (within) (R̄ / d2), whose degrees of freedom are handled differently, so this calculation is for Ppk
 
 ---
@@ -257,7 +257,7 @@ Use the paired t-test for paired data (before and after on the same items) and t
 - **Check the variances**  
 For an independent t-test, first use the F-test to check whether the variances are equal; if they are, use the standard t-test, otherwise Welch's t-test.  
 - **Set the significance level**  
-0.05 (5%) is commonly used. A p-value below it means the observed difference cannot be explained by chance alone.
+0.05 (5 %) is commonly used. A p-value below it means the observed difference cannot be explained by chance alone.
 
 Using these test results to decide whether to improve a process and how to set specification controls is very important in quality control.
 
