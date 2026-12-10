@@ -81,7 +81,8 @@ function build(src = load()) {
   // 英語版は en/manifest.webmanifest（名前と説明を訳し、アイコンは英語版から見た場所）を指す
   html = must(html, '<link rel="manifest" href="../manifest.webmanifest">', '<link rel="manifest" href="manifest.webmanifest">');
   const mf = JSON.parse(src.manifest);
-  for (const k of ['name', 'short_name', 'description']) mf[k] = tr(mf[k]);
+  for (const k of ['name', 'description']) mf[k] = tr(mf[k]);
+  mf.short_name = 'Cpk';
   Object.assign(mf, { lang: 'en', id: './', start_url: './', scope: './' });
   mf.icons = mf.icons.map(i => ({ ...i, src: '../' + i.src }));
   const manifest = JSON.stringify(mf, null, 2) + '\n';

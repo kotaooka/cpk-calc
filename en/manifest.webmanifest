@@ -1,6 +1,6 @@
 {
   "name": "Process Capability Analysis",
-  "short_name": "Capability",
+  "short_name": "Cpk",
   "description": "Calculates Cp, Cpk, Pp, Ppk, control charts, histograms, F-tests, t-tests, and correlation from Excel measurement data, entirely in your browser",
   "lang": "en",
   "id": "./",
