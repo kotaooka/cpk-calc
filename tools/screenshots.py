@@ -50,6 +50,7 @@ def open_page(b, path='index.html', **ctx):
     pg.goto(URL + path); pg.wait_for_load_state('networkidle')
     ok = pg.evaluate("""async (s) => { await document.fonts.ready;
         await document.fonts.load("500 15px 'IBM Plex Mono'", "1.33");  // 最初の画面に等幅の数字が無いので先に読む
+        await document.fonts.load("15px 'BIZ UDPGothic'", s);
         return [document.fonts.check("15px 'BIZ UDPGothic'", s), document.fonts.check("500 15px 'IBM Plex Mono'", "1.33")]; }""", 'Capability' if path.startswith('en/') else '工程能力')
     assert all(ok), f'フォント未読込: {ok}'
     return pg
